@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.simon.os'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.simon.os'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '27.0'
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug   // installable without a store key
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
