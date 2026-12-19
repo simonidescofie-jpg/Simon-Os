@@ -4,7 +4,10 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
@@ -14,9 +17,15 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.app.Notification;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.SparseArray;
 import android.view.View;
@@ -39,6 +48,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,6 +65,12 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private final SparseArray<Result> pending = new SparseArray<Result>();
     private int nextCode = 100;
+    private SpeechRecognizer recognizer;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private final BroadcastReceiver battery = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { pushBattery(i); }
+    };
 
     private interface Result { void done(boolean granted); }
 
@@ -64,6 +82,11 @@ public class MainActivity extends Activity {
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) {
+                if (status == TextToSpeech.SUCCESS) { tts.setLanguage(Locale.getDefault()); ttsReady = true; }
+            }
+        });
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         setContentView(web);
@@ -163,6 +186,68 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        pushBattery(registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        try { unregisterReceiver(battery); } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) js("window.__simonHome&&window.__simonHome()");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+    }
+
+    private void pushBattery(Intent i) {
+        if (i == null || web == null) return;
+        int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        if (level >= 0) js("window.__simonBatt&&window.__simonBatt(" + (level * 100.0 / scale) + "," + charging + ")");
+    }
+
+    private void startListening(boolean preferOffline) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("window.__simonListenEnd('unavailable')"); return; }
+        if (recognizer != null) recognizer.destroy();
+        recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        recognizer.setRecognitionListener(new RecognitionListener() {
+            public void onReadyForSpeech(Bundle p) { }
+            public void onBeginningOfSpeech() { }
+            public void onRmsChanged(float v) { }
+            public void onBufferReceived(byte[] b) { }
+            public void onEndOfSpeech() { }
+            public void onEvent(int t, Bundle p) { }
+            public void onError(int e) { js("window.__simonListenEnd(" + e + ")"); }
+            public void onPartialResults(Bundle b) { deliver(b, false); }
+            public void onResults(Bundle b) { deliver(b, true); }
+            private void deliver(Bundle b, boolean fin) {
+                ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (r != null && !r.isEmpty()) js("window.__simonHeard(" + JSONObject.quote(r.get(0)) + "," + fin + ")");
+                else if (fin) js("window.__simonListenEnd(7)");
+            }
+        });
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        recognizer.startListening(i);
+    }
+
+    @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.__simonBack?window.__simonBack():'exit'", new ValueCallback<String>() {
             public void onReceiveValue(String v) {
@@ -180,6 +265,8 @@ public class MainActivity extends Activity {
         if ("notifications".equals(kind)) {
             return Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.POST_NOTIFICATIONS} : new String[0];
         }
+        if ("mic".equals(kind)) return new String[]{Manifest.permission.RECORD_AUDIO};
+        if ("phone".equals(kind)) return new String[]{Manifest.permission.CALL_PHONE};
         if ("photos".equals(kind)) {
             return Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.READ_MEDIA_IMAGES}
                     : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
@@ -309,6 +396,106 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             } finally { if (c != null) c.close(); }
             return out.toString();
+        }
+
+        @JavascriptInterface
+        public void listen(final boolean preferOffline) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    ask(permsFor("mic"), false, new Result() {
+                        public void done(boolean ok) {
+                            if (ok) startListening(preferOffline); else js("window.__simonListenEnd('denied')");
+                        }
+                    });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopListening() {
+            runOnUiThread(new Runnable() { public void run() { if (recognizer != null) recognizer.stopListening(); } });
+        }
+
+        @JavascriptInterface
+        public void speak(final String text) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    if (ttsReady && text != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "simon");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(new Runnable() { public void run() { if (ttsReady) tts.stop(); } });
+        }
+
+        @JavascriptInterface
+        public String getBattery() {
+            Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            try {
+                int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                int st = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                boolean ch = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL;
+                return new JSONObject().put("level", level * 100.0 / scale).put("charging", ch).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void call(final String number) {
+            final String n = number == null ? "" : number.replaceAll("[^0-9+*#]", "");
+            if (n.length() == 0) return;
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    ask(permsFor("phone"), false, new Result() {
+                        public void done(boolean ok) {
+                            Uri u = Uri.parse("tel:" + Uri.encode(n));
+                            try { startActivity(new Intent(ok ? Intent.ACTION_CALL : Intent.ACTION_DIAL, u)); } catch (Exception ignored) { }
+                        }
+                    });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void openHomeSettings() {
+            try { startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)); }
+            catch (Exception e) { try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) { } }
+        }
+
+        /** Web lookups for the assistant. Only these hosts are allowed. */
+        @JavascriptInterface
+        public void httpGet(final String url, final String id) {
+            new Thread(new Runnable() {
+                public void run() {
+                    int status = 0; String body = "";
+                    HttpURLConnection c = null;
+                    try {
+                        URL u = new URL(url);
+                        String h = u.getHost();
+                        if (!"https".equals(u.getProtocol()) || !(h.equals("en.wikipedia.org") || h.equals("api.duckduckgo.com"))) throw new IOException("blocked");
+                        c = (HttpURLConnection) u.openConnection();
+                        c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                        c.setRequestProperty("User-Agent", "SimonOS/27 (Android)");
+                        status = c.getResponseCode();
+                        InputStream in = status == 200 ? c.getInputStream() : null;
+                        if (in != null) {
+                            ByteArrayOutputStream o = new ByteArrayOutputStream();
+                            byte[] buf = new byte[4096]; int r, total = 0;
+                            while ((r = in.read(buf)) > 0 && total < 200000) { o.write(buf, 0, r); total += r; }
+                            body = o.toString("UTF-8");
+                        }
+                    } catch (Exception e) { status = 0; }
+                    finally { if (c != null) c.disconnect(); }
+                    js("window.__simonHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(body) + ")");
+                }
+            }).start();
         }
 
         @JavascriptInterface
