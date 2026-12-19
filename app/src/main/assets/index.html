@@ -1,4 +1,18 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Simon OS</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+.term{height:100%;background:#101018;color:#efe6d4;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:62px 14px 30px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.term .pr{color:#94d1bf}.term .er{color:#e28f7a}.term input{background:none;border:0;outline:0;color:inherit;font:inherit;width:60%;caret-color:#e5a468}
+.sk{height:100%;display:flex;flex-direction:column;padding-top:58px;padding-bottom:40px}
+.sk .tb{padding:8px 14px;display:flex;flex-direction:column;gap:10px}
+.sk .swb{display:flex;gap:8px;flex-wrap:wrap}.sk .swb .sc{width:26px;height:26px;border-radius:50%;border:2px solid transparent;display:block;position:static}.sk .swb .sc.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--acc)}
+.sk .tr{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:13px}.sk .tr input{flex:1;min-width:60px}
+.sk .tr button{padding:7px 12px;border-radius:12px;background:var(--row);color:var(--txt);font-size:13px}
+.sk canvas{flex:1;width:100%;min-height:0;background:#fdf8f1;touch-action:none;display:block}
+.abt{height:100%;display:flex;flex-direction:column;align-items:center;padding:78px 22px 40px;gap:8px;color:var(--txt);text-align:center}
+.abt .lg{width:92px;height:92px;border-radius:28px;background:#16151f;display:grid;place-items:center;font:700 54px/1 Georgia,serif;color:var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.abt h1{font:700 34px Georgia,serif;margin:8px 0 0}.abt .v{color:var(--txt2)}
+.abt dl{align-self:stretch;margin:14px 0 6px;background:var(--row);border-radius:20px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;text-align:left;font-size:14px}
+.abt dt{color:var(--txt2)}.abt dd{margin:0}.abt em{color:var(--acc);font:italic 18px Georgia,serif;margin-top:8px}
+</style></head><body><title>Simon OS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -97,7 +111,7 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .wd .big{font-family:var(--f-disp);font-size:46px;font-weight:600;line-height:1;letter-spacing:-.03em}
 .wd .ln{font-size:12.5px;line-height:1.35;color:var(--wtxt2)}
 .wd .ln b{color:var(--wtxt);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 8px;margin-top:14px}
 .app-i{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--wtxt);text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .tile{width:62px;height:62px;border-radius:19px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;transition:transform .15s}
 .tile:active{transform:scale(.9)}
@@ -527,6 +541,9 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const phone=$('#phone');
 phone.addEventListener('scroll',()=>{phone.scrollLeft=0;phone.scrollTop=0});
 const P={ // icon paths
+ term:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10l3 2-3 2M12 15h5"/>',
+ brush:'<path d="M20 4l-9 9"/><path d="M9 12c-2.5 0-4 1.5-4 3.5 0 1.2-.6 2.2-1.5 3 3.5.8 8-.2 8-3.5 0-1.5-1-3-2.5-3z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
  msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
  note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
@@ -568,7 +585,10 @@ const WALLS=[
  {n:'Dusk',base:'#0c0b1d',w:['#6a4cff','#ff5fa2','#2fd0ff'],acc:'#9aa6ff',fg:'#0b0d1a',txt:'#fff',txt2:'rgba(255,255,255,.72)'},
  {n:'Harmattan',base:'#1d0f0a',w:['#ff7a2f','#ffc34d','#c2255c'],acc:'#ffb24d',fg:'#241200',txt:'#fff',txt2:'rgba(255,255,255,.75)'},
  {n:'Lagoon',base:'#051a1c',w:['#10b9a6','#2e6bff','#8affc1'],acc:'#4be3cd',fg:'#00201c',txt:'#fff',txt2:'rgba(255,255,255,.75)'},
- {n:'Paper',base:'#f3ece6',w:['#ffb199','#ffe1a8','#b9c7ff'],acc:'#d4512c',fg:'#fff',txt:'#1a1412',txt2:'rgba(26,20,18,.62)'}
+ {n:'Paper',base:'#f3ece6',w:['#ffb199','#ffe1a8','#b9c7ff'],acc:'#d4512c',fg:'#fff',txt:'#1a1412',txt2:'rgba(26,20,18,.62)'},
+ {n:'Dusk Dunes',base:'#1a1426',w:['#d9775a','#e5a468','#2c3a6e'],acc:'#e5a468',fg:'#2a1608',txt:'#fff',txt2:'rgba(255,255,255,.75)'},
+ {n:'Ember',base:'#120d12',w:['#c2452d','#7a2a3a','#e5a468'],acc:'#d9775a',fg:'#2a0e08',txt:'#fff',txt2:'rgba(255,255,255,.72)'},
+ {n:'Blueprint',base:'#0f1d3a',w:['#2a4a8a','#1c6aa8','#5aa0e0'],acc:'#5aa0e0',fg:'#06182e',txt:'#fff',txt2:'rgba(255,255,255,.72)'}
 ];
 const APPS={
  simon:{n:'Simon',i:'spark',g:'linear-gradient(160deg,#8b7bff,#e0559c)'},
@@ -584,7 +604,10 @@ const APPS={
  weather:{n:'Weather',i:'weather',g:'linear-gradient(160deg,#5cc8ff,#2a6bff)'},
  calendar:{n:'Calendar',i:'cal',g:'linear-gradient(160deg,#ff6b6b,#d62f4b)'},
  camera:{n:'Camera',i:'cam',g:'linear-gradient(160deg,#8a8d99,#34363f)'},
- settings:{n:'Settings',i:'set',g:'linear-gradient(160deg,#9aa0b5,#555a70)'}
+ settings:{n:'Settings',i:'set',g:'linear-gradient(160deg,#9aa0b5,#555a70)'},
+ terminal:{n:'Terminal',i:'term',g:'linear-gradient(160deg,#2b2a3a,#14131c)'},
+ sketch:{n:'Sketch',i:'brush',g:'linear-gradient(160deg,#e8a0c0,#d9779f)'},
+ about:{n:'About',i:'info',g:'linear-gradient(160deg,#e58a6c,#c9553a)'}
 };
 const TRACKS=[['Slow Harmattan','Aya Mensimah','linear-gradient(135deg,#ff9a4d,#c2255c)',214],['Kente Lights','Aya Mensimah','linear-gradient(135deg,#3b82f6,#10b981)',187],['Night Bus to Tema','The Low Tide','linear-gradient(135deg,#7c3aed,#ec4899)',241],['Glass Hours','Nia Okoro','linear-gradient(135deg,#06b6d4,#a78bfa)',198]];
 const pad=n=>String(n).padStart(2,'0');
@@ -614,7 +637,7 @@ function renderStatus(){
 /* ---------- home ---------- */
 function tileHTML(id){const a=APPS[id];return `<button class="app-i" data-app="${id}" aria-label="${a.n}"><span class="tile" style="background:${a.g}">${ic(a.i)}</span>${a.n}</button>`}
 function renderIcons(){
-  $('#grid').innerHTML=['calendar','clock','weather','notes','calc','camera','simon','files','photos','webapps','contacts'].map(tileHTML).join('');
+  $('#grid').innerHTML=['calendar','clock','weather','notes','calc','camera','simon','files','photos','webapps','contacts','terminal','sketch','about'].map(tileHTML).join('');
   $('#dock').innerHTML=['messages','music','settings'].map(tileHTML).join('')+`<button class="app-i" id="dockAsk" aria-label="Ask Simon"><span class="tile" style="background:linear-gradient(160deg,#8b7bff,#e0559c)">${ic('spark')}</span></button>`;
   $('#lFlash').innerHTML=ic('flash');$('#lCam').innerHTML=ic('cam');
   $('#lFlash').classList.toggle('on',S.flash);
@@ -829,6 +852,64 @@ BUILD.notes=function(root){
   return{back(){if(cur!==null){const n=notes.find(x=>x.id===cur);if(n&&!n.t.trim())notes=notes.filter(x=>x.id!==cur);save();list();return true}return false}};
 };
 
+BUILD.terminal=function(root){
+  const names=()=>['Welcome.txt'].concat(ls.get('simon.notes',[]).map(n=>(n.t.split('\n')[0]||'Untitled').slice(0,24)+'.txt'));
+  const FILES={'Welcome.txt':'Welcome to Simon OS. It is a warm little operating system that lives on your phone.\nTry: help, ls, neofetch, open sketch'};
+  root.innerHTML='<div class="term" id="tm"></div>';const tm=root.querySelector('#tm');
+  const out=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;tm.insertBefore(d,tm.querySelector('.in'))};
+  tm.innerHTML='<div class="in"><span class="pr">simon ~ $</span> <input id="ti" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Command"></div>';
+  out('shell 1.0 — type "help" to begin.');
+  const ti=tm.querySelector('#ti'),hist=[];let hi=0;
+  const C={
+    help:()=>'help  ls  cat <file>  echo <text>  date  whoami  neofetch  apps  open <app>  clear',
+    ls:()=>names().join('\n'),
+    cat:a=>{const f=a.join(' ');if(FILES[f])return FILES[f];const n=ls.get('simon.notes',[]).find(x=>(x.t.split('\n')[0]||'Untitled').slice(0,24)+'.txt'===f);return n?n.t:'cat: '+(f||'?')+': no such file'},
+    echo:a=>a.join(' '),date:()=>new Date().toString(),whoami:()=>'simon',
+    apps:()=>Object.keys(APPS).join('  '),
+    neofetch:()=>'Simon OS 27.0 "Dune"\nkernel  WebView\napps    '+Object.keys(APPS).length+'\ndisplay '+innerWidth+'x'+innerHeight,
+    open:a=>{const id=(a[0]||'').toLowerCase();if(!APPS[id])return 'open: unknown app. try: apps';setTimeout(()=>openApp(id),150);return 'opening '+APPS[id].n+'…'},
+    clear:()=>{tm.querySelectorAll('div:not(.in)').forEach(d=>d.remove());return null}
+  };
+  ti.onkeydown=e=>{
+    if(e.key==='ArrowUp'){if(hi>0)ti.value=hist[--hi]||'';e.preventDefault()}
+    else if(e.key==='ArrowDown'){ti.value=hist[++hi]||'';if(hi>hist.length)hi=hist.length}
+    else if(e.key==='Enter'){const l=ti.value.trim();ti.value='';out('simon ~ $ '+l,'pr');if(!l)return;hist.push(l);hi=hist.length;
+      const [c,...a]=l.split(/\s+/);const r=C[c]?C[c](a):null;
+      if(r===undefined||(!C[c])){out(c+': command not found','er')}else if(r!==null)out(r);tm.scrollTop=tm.scrollHeight}
+  };
+  tm.onclick=()=>ti.focus();
+  return{};
+};
+
+BUILD.sketch=function(root){
+  const COL=['#16151f','#efe6d4','#d9775a','#e5a468','#eed36b','#94d1bf','#5aa0e0','#a78bf0','#e28fb0'];
+  let col=COL[2],size=8,erase=false;
+  root.innerHTML=`<div class="sk"><div class="tb"><div class="swb">${COL.map((c,i)=>`<span class="sc ${c===col?'on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}</div><div class="tr">Brush<input type="range" min="2" max="40" value="8" id="sz" aria-label="Brush size"><button id="er">Eraser</button><button id="cl">Clear</button><button id="sv">Save PNG</button></div></div><canvas id="cv"></canvas></div>`;
+  const cv=root.querySelector('#cv'),x=cv.getContext('2d');
+  function fit(){const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;if(!r.width)return;const img=cv.width?x.getImageData(0,0,cv.width,cv.height):null;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);x.fillStyle='#fdf8f1';x.fillRect(0,0,cv.width,cv.height);if(img)x.putImageData(img,0,0);x.lineCap=x.lineJoin='round'}
+  setTimeout(fit,60);
+  let down=false,lx=0,ly=0;
+  const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+  cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pt(e);draw(lx,ly)};
+  cv.onpointermove=e=>{if(!down)return;const[px,py]=pt(e);draw(px,py)};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false};
+  function draw(px,py){x.strokeStyle=erase?'#fdf8f1':col;x.lineWidth=size*(cv.width/cv.getBoundingClientRect().width);x.beginPath();x.moveTo(lx,ly);x.lineTo(px+.01,py);x.stroke();lx=px;ly=py}
+  root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;erase=false;root.querySelector('#er').style.outline='';root.querySelectorAll('[data-c]').forEach(i=>i.classList.toggle('on',i===b))});
+  root.querySelector('#sz').oninput=e=>{size=+e.target.value};
+  root.querySelector('#er').onclick=e=>{erase=!erase;e.target.style.outline=erase?'2px solid var(--acc)':''};
+  root.querySelector('#cl').onclick=()=>{x.fillStyle='#fdf8f1';x.fillRect(0,0,cv.width,cv.height)};
+  root.querySelector('#sv').onclick=()=>{
+    try{const url=cv.toDataURL('image/png');const list=ls.get('simon.sketches',[]);list.unshift({t:Date.now(),url});ls.set('simon.sketches',list.slice(0,3));
+      const a=document.createElement('a');a.href=url;a.download='sketch.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    notify({app:'sketch',title:'Sketch saved',body:'Your drawing was saved.',force:true})};
+  return{stop(){}};
+};
+
+BUILD.about=function(root){
+  root.innerHTML=`<div class="abt"><div class="lg">S</div><h1>Simon OS</h1><div class="v">Version 27.0 “Dune”</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid?'Android WebView':'Web browser'}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} × ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em></div>`;
+  return{};
+};
+
 BUILD.calc=function(root){
   let cur='0',prev=null,op=null,fresh=true,expr='';
   const K=[['AC','fn'],['±','fn'],['%','fn'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['0','z'],['.'],['=','op']];
@@ -985,7 +1066,7 @@ BUILD.settings=function(root){
     if(key)c=KW[key];else{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;const hs=x=>`hsl(${(h+x)%360} 85% 58%)`;c=[hs(0),hs(70),hs(200),`hsl(${h} 45% 8%)`]}
     const light=key==='snow';
     const w={n:p.slice(0,18),base:c[3],w:[c[0],c[1],c[2]],acc:light?'#3b6df0':c[0],fg:light?'#ffffff':'#0b0d1a',txt:light?'#12161f':'#ffffff',txt2:light?'rgba(18,22,31,.62)':'rgba(255,255,255,.75)'};
-    WALLS.push(w);if(WALLS.length>10)WALLS.splice(4,1);S.wall=WALLS.indexOf(w);S.accOverride='';applyTheme();
+    WALLS.push(w);if(WALLS.length>12)WALLS.splice(7,1);S.wall=WALLS.indexOf(w);S.accOverride='';applyTheme();
   }
   function draw(){
     root.innerHTML=`<div class="body">${hdr('Settings')}
