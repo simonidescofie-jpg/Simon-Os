@@ -10,6 +10,18 @@ function createWindow() {
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'));
+  // F11 = full screen (use Simon OS as your whole screen); Ctrl+Shift+A = start Simon OS when Windows starts
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.control && input.shift && input.key.toLowerCase() === 'a') {
+      const on = !app.getLoginItemSettings().openAtLogin;
+      app.setLoginItemSettings({ openAtLogin: on, args: ['--kiosk'] });
+      win.setTitle(on ? 'Simon OS (starts with Windows)' : 'Simon OS');
+      e.preventDefault();
+    }
+  });
+  if (process.argv.includes('--kiosk')) win.setFullScreen(true);
   // links open in the normal browser, never inside Simon OS
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);

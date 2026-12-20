@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -26,6 +28,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.util.Base64;
 import android.util.SparseArray;
 import android.view.View;
@@ -46,6 +49,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -68,6 +72,7 @@ public class MainActivity extends Activity {
     private SpeechRecognizer recognizer;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private String voiceStyle = "deep";
     private final BroadcastReceiver battery = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { pushBattery(i); }
     };
@@ -84,7 +89,7 @@ public class MainActivity extends Activity {
         }
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override public void onInit(int status) {
-                if (status == TextToSpeech.SUCCESS) { tts.setLanguage(Locale.getDefault()); ttsReady = true; }
+                if (status == TextToSpeech.SUCCESS) { tts.setLanguage(Locale.getDefault()); ttsReady = true; applyVoice(); }
             }
         });
         web = new WebView(this);
@@ -208,6 +213,29 @@ public class MainActivity extends Activity {
         super.onDestroy();
         if (recognizer != null) { recognizer.destroy(); recognizer = null; }
         if (tts != null) { tts.stop(); tts.shutdown(); }
+    }
+
+    /** Deeper, calmer voice: prefers a male-sounding on-device voice and lowers the pitch. */
+    private void applyVoice() {
+        if (!ttsReady) return;
+        float pitch = 0.72f, rate = 0.95f;
+        if ("normal".equals(voiceStyle)) { pitch = 0.9f; rate = 1.0f; }
+        else if ("bright".equals(voiceStyle)) { pitch = 1.1f; rate = 1.05f; }
+        tts.setPitch(pitch);
+        tts.setSpeechRate(rate);
+        try {
+            Voice best = null;
+            String lang = Locale.getDefault().getLanguage();
+            for (Voice v : tts.getVoices()) {
+                if (!v.getLocale().getLanguage().equals(lang)) continue;
+                String n = v.getName().toLowerCase(Locale.ROOT);
+                boolean male = n.contains("male") && !n.contains("female") || n.contains("-iom-") || n.contains("-iol-") || n.contains("-tpd-");
+                boolean wantMale = "deep".equals(voiceStyle);
+                if (wantMale && male && !v.isNetworkConnectionRequired()) { best = v; break; }
+                if (wantMale && male && best == null) best = v;
+            }
+            if (best != null) tts.setVoice(best);
+        } catch (Exception ignored) { }
     }
 
     private void pushBattery(Intent i) {
@@ -421,6 +449,41 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 public void run() {
                     if (ttsReady && text != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "simon");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setVoiceStyle(final String style) {
+            runOnUiThread(new Runnable() { public void run() { voiceStyle = style == null ? "deep" : style; applyVoice(); } });
+        }
+
+        @JavascriptInterface
+        public boolean isDefaultHome() {
+            Intent h = new Intent(Intent.ACTION_MAIN);
+            h.addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = getPackageManager().resolveActivity(h, PackageManager.MATCH_DEFAULT_ONLY);
+            return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
+        }
+
+        @JavascriptInterface
+        public String appInfo(String pkg) {
+            try {
+                PackageManager pm = getPackageManager();
+                PackageInfo pi = pm.getPackageInfo(pkg, 0);
+                ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+                return new JSONObject().put("label", String.valueOf(pm.getApplicationLabel(ai)))
+                        .put("version", pi.versionName == null ? "" : pi.versionName)
+                        .put("installed", pi.firstInstallTime).put("updated", pi.lastUpdateTime)
+                        .put("size", new File(ai.sourceDir).length()).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void openAppSettings(final String pkg) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))); } catch (Exception ignored) { }
                 }
             });
         }

@@ -629,7 +629,7 @@ const WALLS=[
 const APPS={
  files:{n:'Files',i:'folder',g:'linear-gradient(160deg,#4cc3ff,#2a6bff)'},
  photos:{n:'Photos',i:'photo',g:'linear-gradient(160deg,#ffcf5a,#ff5f8f)'},
- webapps:{n:'Web Apps',i:'grid',g:'linear-gradient(160deg,#5ee7c0,#2a8bff)'},
+ webapps:{n:'All Apps',i:'grid',g:'linear-gradient(160deg,#5ee7c0,#2a8bff)'},
  contacts:{n:'Contacts',i:'user',g:'linear-gradient(160deg,#9aa0b5,#5a6078)'},
  messages:{n:'Messages',i:'msg',g:'linear-gradient(160deg,#3fe07a,#12a850)'},
  notes:{n:'Notes',i:'note',g:'linear-gradient(160deg,#ffd75a,#f2a900)'},
@@ -988,7 +988,8 @@ BUILD.sketch=function(root){
 };
 
 BUILD.about=function(root){
-  root.innerHTML=`<div class="abt"><div class="lg">S</div><h1>Simon OS</h1><div class="v">Version 27.0 “Dune”</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid?'Android WebView':'Web browser'}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} × ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>One system, two sources.</b><br>From Simon OS: Phone, Messages, Music, Camera, Photos, Weather, Calendar, Clock, Contacts and the Simon voice assistant.<br>From Simonos: Terminal, Sketch, About, the Dusk Dunes, Ember and Blueprint wallpapers.<br>Shared: Notes, Calculator, Files and Settings.</div>${window.SimonAndroid?'<button class="bt" id="hm">Use Simon OS as my home screen</button>':''}</div>`;
+  root.innerHTML=`<div class="abt"><div class="lg">S</div><h1>Simon OS</h1><div class="v">Version 27.0 “Dune”</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid?'Android WebView':'Web browser'}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} × ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>One system, two sources.</b><br>From Simon OS: Phone, Messages, Music, Camera, Photos, Weather, Calendar, Clock, Contacts and the Simon voice assistant.<br>From Simonos: Terminal, Sketch, About, the Dusk Dunes, Ember and Blueprint wallpapers.<br>Shared: Notes, Calculator, Files and Settings.</div>${window.SimonAndroid?`<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>`:''}</div>`;
+  if(window.SimonAndroid){try{const on=window.SimonAndroid.isDefaultHome();const hs=root.querySelector('#hs');hs.textContent=on?'Simon OS is your home screen now. Press Home to come back here from any app.':'Simon OS is not your home screen yet. Tap the button, then choose Simon OS from the list.'}catch(e){}}
   const hm=root.querySelector('#hm');if(hm)hm.onclick=()=>window.SimonAndroid.openHomeSettings();
   return{};
 };
@@ -1223,7 +1224,13 @@ function startVoice(){
 }
 window.__simonHeard=(t,fin)=>{if(!t)return;$('#askIn').value=t;if(fin){setMic(false);$('#askIn').value='';ask(t)}};
 window.__simonListenEnd=err=>{setMic(false);const m={denied:'I need microphone permission to hear you. You can allow it in Settings, Privacy.','not-allowed':'I need microphone permission to hear you.',unavailable:'Voice recognition is not installed on this phone. Typing still works.',7:'I did not catch that. Tap the mic and try again.',6:'I did not hear anything.',2:'I need an internet connection or an offline speech pack to hear you.',1:'I need an internet connection or an offline speech pack to hear you.',12:'Offline speech is not installed for this language.',13:'Offline speech is not installed for this language.'};if(m[err])say('a',m[err])};
-function speak(t){if(S.mute)return;try{if(NATIVE)window.SimonAndroid.speak(t);else if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}}
+const VSTYLE={deep:{p:.72,r:.95},normal:{p:.9,r:1},bright:{p:1.1,r:1.05}};
+let vstyle=ls.get('simon.vstyle','deep');
+function setVoiceStyle(k){vstyle=VSTYLE[k]?k:'deep';ls.set('simon.vstyle',vstyle);try{if(NATIVE)window.SimonAndroid.setVoiceStyle(vstyle)}catch(e){}}
+if(NATIVE){try{window.SimonAndroid.setVoiceStyle(vstyle)}catch(e){}}
+function pickWebVoice(){const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const lang=(navigator.language||'en').slice(0,2);const L=v.filter(x=>x.lang&&x.lang.toLowerCase().startsWith(lang));
+  return L.find(x=>/(daniel|alex|david|mark|guy|fred|aaron|arthur|male)/i.test(x.name)&&!/female/i.test(x.name))||null}
+function speak(t){if(S.mute)return;try{if(NATIVE)window.SimonAndroid.speak(t);else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),st=VSTYLE[vstyle],v=pickWebVoice();if(v)u.voice=v;u.pitch=st.p;u.rate=st.r;speechSynthesis.speak(u)}}catch(e){}}
 function stopSpeak(){try{if(NATIVE)window.SimonAndroid.stopSpeaking();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 $('#micBtn').onclick=startVoice;
 function openAssist(auto){closePanels();closeSwitcher();S.siri=true;renderIsland();$('#assist').classList.add('on');
@@ -1258,6 +1265,8 @@ function ask(q){
     else if(hit){r=hit.n+' has no phone number saved yet. Add one in Contacts, or say the number.'}
     else r='I could not find “'+who+'” in your contacts. Say a phone number to dial it.';
   }
+  else if(m=s.match(/(deep|deeper|lower|low|normal|regular|higher|bright|brighter|high)\s+voice|voice.*(deeper|lower|normal|higher)/)){
+    const w=m[1]||m[2];const k=/deep|lower|low/.test(w)?'deep':/high|bright/.test(w)?'bright':'normal';setVoiceStyle(k);r=k==='deep'?'Okay. I will use a deeper voice.':k==='bright'?'Okay. I will use a brighter voice.':'Okay. I will use my normal voice.'}
   else if(/battery|charge/.test(s)){const b=S.batt.lvl;r=b===null?'I cannot read the battery here.':'Your battery is at '+b+' percent'+(S.batt.chg?' and charging.':'.')}
   else if((m=s.match(/^(?:search|google)(?: the web)?(?: for)?\s+(.+)$/))&&!/ in (my )?(messages|notes)/.test(s)){const u='https://duckduckgo.com/?q='+encodeURIComponent(m[1]);r='Searching the web for '+m[1]+'.';setTimeout(()=>{closeAssist();if(NATIVE)window.SimonAndroid.openUrl(u);else window.open(u,'_blank')},900)}
   else if(/summar/.test(s)){
@@ -1557,12 +1566,34 @@ BUILD.contacts=function(root){
 };
 BUILD.webapps=function(root){
   const real=NATIVE?(()=>{try{return JSON.parse(window.SimonAndroid.listApps())}catch(e){return[]}})():[];
-  root.innerHTML=`<div class="body">${hdr('Apps')}${real.length?`<div class="sect" style="padding:4px 20px">On this phone</div><div class="pa">${real.map(a=>`<button data-pkg="${escA(a.pkg)}"><div class="ph0" data-ic="${escA(a.pkg)}"></div><span>${escA(a.label)}</span></button>`).join('')}</div><div class="sect" style="padding:10px 20px 0">Web versions</div>`:''}<div class="insight"><b>Real apps, web versions</b>A web page cannot open apps installed on your phone. These links open each service’s web version in a new tab.</div><div class="list">${WEB.map(w=>`<a class="li" href="${w[1]}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><span class="av" style="background:${w[2]};border-radius:12px">${w[0][0]}</span><span class="g"><b>${w[0]}</b><small>${w[1].replace('https://','')}</small></span></a>`).join('')}</div></div>`;
-  root.querySelectorAll('[data-pkg]').forEach(b=>b.onclick=()=>window.SimonAndroid.launchApp(b.dataset.pkg));
+  root.innerHTML=`<div class="body">${hdr('All Apps')}${real.length?`<div style="padding:0 16px 6px"><input id="aq" placeholder="Search ${real.length} apps" autocomplete="off" style="width:100%;padding:10px 14px;border-radius:14px;background:var(--row);color:var(--txt)"></div><div class="sect" style="padding:4px 20px">Installed on this phone · hold an app for details</div><div class="pa" id="pa">${real.map(a=>`<button data-pkg="${escA(a.pkg)}"><div class="ph0" data-ic="${escA(a.pkg)}"></div><span>${escA(a.label)}</span></button>`).join('')}</div><div class="sect" style="padding:10px 20px 0">Web versions</div>`:''}<div class="insight"><b>Real apps, web versions</b>A web page cannot open apps installed on your phone. These links open each service’s web version in a new tab.</div><div class="list">${WEB.map(w=>`<a class="li" href="${w[1]}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><span class="av" style="background:${w[2]};border-radius:12px">${w[0][0]}</span><span class="g"><b>${w[0]}</b><small>${w[1].replace('https://','')}</small></span></a>`).join('')}</div></div>`;
+  const aq=root.querySelector('#aq');
+  if(aq)aq.oninput=()=>{const q=aq.value.trim().toLowerCase();root.querySelectorAll('[data-pkg]').forEach(b=>{b.hidden=q&&!b.textContent.toLowerCase().includes(q)})};
+  function showInfo(pkg){
+    let j={};try{j=JSON.parse(window.SimonAndroid.appInfo(pkg))}catch(e){}
+    const d=t=>t?new Date(t).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'}):'Unknown';
+    const ov=document.createElement('div');ov.className='callov';ov.style.background='#0c0e16';
+    ov.innerHTML=`<div class="av2" id="ai" style="border-radius:22px"></div><b style="font-size:22px">${escA(j.label||pkg)}</b><dl style="margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;text-align:left;max-width:300px"><dt style="opacity:.6">Package</dt><dd style="margin:0;word-break:break-all">${escA(pkg)}</dd><dt style="opacity:.6">Version</dt><dd style="margin:0">${escA(j.version||'Unknown')}</dd><dt style="opacity:.6">Size</dt><dd style="margin:0">${j.size?fsz(j.size):'Unknown'}</dd><dt style="opacity:.6">Installed</dt><dd style="margin:0">${d(j.installed)}</dd><dt style="opacity:.6">Updated</dt><dd style="margin:0">${d(j.updated)}</dd></dl><div style="display:flex;gap:10px"><button class="bt abt-b" id="ao" style="padding:10px 18px;border-radius:14px;background:var(--acc);color:var(--accfg)">Open</button><button id="as" style="padding:10px 18px;border-radius:14px;background:var(--row);color:var(--txt)">App settings</button><button id="ax" style="padding:10px 18px;border-radius:14px;background:var(--row);color:var(--txt)">Close</button></div>`;
+    root.appendChild(ov);
+    try{const u=window.SimonAndroid.appIcon(pkg);if(u){const im=new Image();im.src=u;im.width=96;im.height=96;ov.querySelector('#ai').replaceChildren(im)}}catch(e){}
+    ov.querySelector('#ao').onclick=()=>window.SimonAndroid.launchApp(pkg);
+    ov.querySelector('#as').onclick=()=>window.SimonAndroid.openAppSettings(pkg);
+    ov.querySelector('#ax').onclick=()=>ov.remove();
+  }
+  root.querySelectorAll('[data-pkg]').forEach(b=>{
+    let t=null,held=false;
+    const start=()=>{held=false;t=setTimeout(()=>{held=true;showInfo(b.dataset.pkg)},550)},end=()=>clearTimeout(t);
+    b.addEventListener('pointerdown',start);b.addEventListener('pointerup',end);b.addEventListener('pointerleave',end);b.addEventListener('pointercancel',end);
+    b.addEventListener('contextmenu',e=>{e.preventDefault()});
+    b.onclick=()=>{if(!held)window.SimonAndroid.launchApp(b.dataset.pkg)};
+  });
   const slots=[...root.querySelectorAll('[data-ic]')];let i=0;
   (function next(){if(i>=slots.length||!root.isConnected)return;const d=slots[i++];try{const u=window.SimonAndroid.appIcon(d.dataset.ic);if(u){const im=new Image();im.src=u;im.width=48;im.height=48;d.replaceWith(im)}}catch(e){}setTimeout(next,16)})();
   return{};
 };
+
+/* ---------- home screen prompt (Android) ---------- */
+if(NATIVE){setTimeout(()=>{try{if(!window.SimonAndroid.isDefaultHome()&&!ls.get('simon.homeAsked',false)){ls.set('simon.homeAsked',true);notify({app:'about',title:'Make Simon OS your home screen',body:'Tap to replace your phone’s launcher with Simon OS.'})}}catch(e){}},9000)}
 
 /* ---------- battery ---------- */
 window.__simonBatt=(l,c)=>{S.batt={lvl:Math.round(l),chg:!!c};renderStatus()};
