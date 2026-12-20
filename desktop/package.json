@@ -1,0 +1,16 @@
+{
+  "name": "simon-os-desktop",
+  "version": "27.0.0",
+  "description": "Simon OS for Windows",
+  "main": "main.js",
+  "author": "Simon",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.simon.os.desktop",
+    "productName": "Simon OS",
+    "files": ["main.js", "index.html", "icon.png"],
+    "win": { "target": "portable", "icon": "icon.png" },
+    "portable": { "artifactName": "SimonOS-${version}-portable.exe" }
+  }
+}
