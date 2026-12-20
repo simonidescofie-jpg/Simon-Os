@@ -8,7 +8,7 @@
 .sk .tr button{padding:7px 12px;border-radius:12px;background:var(--row);color:var(--txt);font-size:13px}
 .sk canvas{flex:1;width:100%;min-height:0;background:#fdf8f1;touch-action:none;display:block}
 .abt{height:100%;display:flex;flex-direction:column;align-items:center;padding:78px 22px 40px;gap:8px;color:var(--txt);text-align:center}
-.abt .lg{width:92px;height:92px;border-radius:28px;background:#16151f;display:grid;place-items:center;font:700 54px/1 Georgia,serif;color:var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.abt .lg{width:92px;height:92px;border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}.abt .lg svg{display:block}
 .abt h1{font:700 34px Georgia,serif;margin:8px 0 0}.abt .v{color:var(--txt2)}
 .abt dl{align-self:stretch;margin:14px 0 6px;background:var(--row);border-radius:20px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;text-align:left;font-size:14px}
 .abt dt{color:var(--txt2)}.abt dd{margin:0}.abt em{color:var(--acc);font:italic 18px Georgia,serif;margin-top:8px}
@@ -109,11 +109,11 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .phone.saver .batt b{background:#ffd23f}
 .topzone{position:absolute;top:0;height:46px;width:50%;z-index:55}
 .topzone.l{left:0}.topzone.r{right:0}
-.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);z-index:60;background:#000;color:#fff;border-radius:22px;height:34px;width:124px;
+.island{position:absolute;top:var(--iy,11px);left:var(--ix,50%);transform:translateX(-50%);z-index:60;background:#000;color:#fff;border-radius:22px;height:34px;width:124px;
   display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:600;overflow:hidden;cursor:pointer;
   transition:width .45s cubic-bezier(.3,1.3,.5,1),height .45s cubic-bezier(.3,1.3,.5,1),border-radius .45s;font-variant-numeric:tabular-nums}
 .island.act{width:178px}
-.island.big{width:360px;border-radius:32px;align-items:stretch;justify-content:flex-start;flex-direction:column;padding:14px;gap:12px;cursor:default}
+.island.big{left:50%;top:11px;width:360px;border-radius:32px;align-items:stretch;justify-content:flex-start;flex-direction:column;padding:14px;gap:12px;cursor:default}
 .isl-row{display:flex;align-items:center;gap:10px;min-width:0}
 .isl-row .t{flex:1;min-width:0}
 .isl-row .t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1455,7 +1455,7 @@ body.mob .pwr{display:none}
     } };
   };
   BUILD.about = function(root) {
-    root.innerHTML = `<div class="abt"><div class="lg">S</div><h1>Simon OS</h1><div class="v">Version 27.0 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>One system, two sources.</b><br>From Simon OS: Phone, Messages, Music, Camera, Photos, Weather, Calendar, Clock, Contacts and the Simon voice assistant.<br>From Simonos: Terminal, Sketch, About, the Dusk Dunes, Ember and Blueprint wallpapers.<br>Shared: Notes, Calculator, Files and Settings.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
+    root.innerHTML = `<div class="abt"><div class="lg"><svg viewBox="0 0 512 512" width="92" height="92" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset="1" stop-color="#5b2a86"/></linearGradient><radialGradient id="ls" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff5f7e"/></radialGradient><clipPath id="lc"><rect width="512" height="512" rx="120"/></clipPath></defs><g clip-path="url(#lc)"><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="215" r="112" fill="url(#ls)"/><path d="M0 360C90 300 170 300 256 345C340 388 430 380 512 320L512 512L0 512Z" fill="#7b3a9c"/><path d="M0 410C100 365 190 372 270 405C350 438 440 430 512 392L512 512L0 512Z" fill="#2a1560"/></g></svg></div><h1>Simon OS</h1><div class="v">Version 27.0 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>One system, two sources.</b><br>From Simon OS: Phone, Messages, Music, Camera, Photos, Weather, Calendar, Clock, Contacts and the Simon voice assistant.<br>From Simonos: Terminal, Sketch, About, the Dusk Dunes, Ember and Blueprint wallpapers.<br>Shared: Notes, Calculator, Files and Settings.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
     if (window.SimonAndroid) {
       try {
         const on = window.SimonAndroid.isDefaultHome();
@@ -3076,37 +3076,82 @@ body.mob .pwr{display:none}
   window.__simonHome = () => {
     if (!S.locked) goHome();
   };
+  let LAYOUT = { left: 0, top: 0, s: 1, pw: 390 };
+  function applyIsland() {
+    const c = S.cut, il = phone.style;
+    if (!c) {
+      il.removeProperty("--ix");
+      il.removeProperty("--iy");
+      return;
+    }
+    const L = LAYOUT;
+    let ix = (c.cx - L.left) / L.s;
+    const iy = (c.cy - L.top) / L.s - 17;
+    ix = Math.min(Math.max(ix, 68), L.pw - 68);
+    il.setProperty("--ix", ix.toFixed(1) + "px");
+    il.setProperty("--iy", Math.max(0, iy).toFixed(1) + "px");
+  }
+  function pullCutout() {
+    if (!NATIVE) return;
+    try {
+      const j = JSON.parse(window.SimonAndroid.getCutout());
+      if (j && j.w) {
+        const d = j.dpr || devicePixelRatio || 1;
+        S.cut = { cx: (j.l + j.w / 2) / d, cy: (j.t + j.h / 2) / d };
+      } else S.cut = null;
+    } catch (e) {
+    }
+  }
+  window.__simonCutout = () => {
+    pullCutout();
+    applyIsland();
+  };
   function fit() {
     const slot = $("#slot"), w = innerWidth, h = innerHeight, mob = NATIVE || w <= 700, fsd = !!document.fullscreenElement;
-    phone.classList.toggle("lite", LITE);
-    if (NATIVE) document.body.style.background = "#000";
     document.body.classList.toggle("fs", mob || fsd);
     document.body.classList.toggle("mob", mob);
+    phone.classList.toggle("lite", LITE);
+    if (NATIVE) document.body.style.background = "#000";
     const fb = $("#fsBtn");
     fb.style.display = mob ? "none" : "";
     fb.textContent = fsd ? "Exit full screen" : "Enter full screen";
     if (mob) {
-      const pr = document.createElement("div");
-      pr.style.cssText = "position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
-      document.body.appendChild(pr);
-      const r = pr.getBoundingClientRect();
-      pr.remove();
-      let s2 = r.width / 390, pw = 390, ph = r.height / s2, left = r.left;
+      let r;
+      if (NATIVE) {
+        r = { left: 0, top: 0, width: w, height: h };
+      } else {
+        const pr = document.createElement("div");
+        pr.style.cssText = "position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+        document.body.appendChild(pr);
+        r = pr.getBoundingClientRect();
+        pr.remove();
+      }
+      let s2 = r.width / 390, pw = 390, ph = r.height / s2, left = r.left, top = r.top;
       if (ph < 660) {
         s2 = r.height / 780;
         ph = 780;
-        left = r.left + (r.width - 390 * s2) / 2;
+        pw = Math.min(r.width / s2, 600);
+        left = r.left + (r.width - pw * s2) / 2;
+      }
+      S.cut = null;
+      if (NATIVE) pullCutout();
+      else if (r.top >= 40) {
+        S.cut = { cx: w / 2, cy: r.top * 0.5 };
+        ph += r.top / s2;
+        top = 0;
       }
       phone.classList.add("fullp");
       phone.style.position = "fixed";
       phone.style.left = left + "px";
-      phone.style.top = r.top + "px";
+      phone.style.top = top + "px";
       phone.style.margin = "0";
       phone.style.width = pw + "px";
       phone.style.height = ph + "px";
       phone.style.transform = `scale(${s2})`;
       slot.style.width = "0";
       slot.style.height = "0";
+      LAYOUT = { left, top, s: s2, pw };
+      applyIsland();
       return;
     }
     phone.classList.remove("fullp");

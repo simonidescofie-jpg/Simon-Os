@@ -16,6 +16,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.app.Notification;
@@ -31,7 +32,9 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.util.Base64;
 import android.util.SparseArray;
+import android.view.DisplayCutout;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -183,11 +186,34 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (focus) {
+            js("window.__simonCutout&&window.__simonCutout()");
             getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
+    }
+
+    /** Camera cut-out (punch hole or notch) in screen pixels, so the island can sit on it. */
+    private String cutoutJson() {
+        try {
+            if (Build.VERSION.SDK_INT < 28) return "{}";
+            WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
+            if (wi == null) return "{}";
+            DisplayCutout dc = wi.getDisplayCutout();
+            if (dc == null) return "{}";
+            Rect best = null;
+            for (Rect r : dc.getBoundingRects()) { if (best == null || r.top < best.top) best = r; }
+            if (best == null) return "{}";
+            return new JSONObject().put("l", best.left).put("t", best.top).put("w", best.width()).put("h", best.height())
+                    .put("dpr", getResources().getDisplayMetrics().density).toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        js("window.__simonCutout&&setTimeout(window.__simonCutout,300)");
     }
 
     @Override
@@ -452,6 +478,9 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public String getCutout() { return cutoutJson(); }
 
         @JavascriptInterface
         public void setVoiceStyle(final String style) {
