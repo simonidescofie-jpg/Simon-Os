@@ -99,17 +99,17 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .flash.on{opacity:1;transition:none}
 
 /* status + island */
-.status{position:absolute;top:0;left:0;right:0;height:54px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 38px;color:var(--wtxt);font-weight:600;font-size:15px;pointer-events:none}
+.status{position:absolute;top:0;left:0;right:0;height:54px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0 30px;color:var(--wtxt);font-weight:600;font-size:15px;pointer-events:none}
 .phone.inapp .status{color:var(--txt)}
-.status .r{display:flex;gap:6px;align-items:center}
-.status .ico{width:17px;height:17px}
+.status .r{display:flex;gap:4px;align-items:center}
+.status .ico{width:15px;height:15px}
 .batt{width:25px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.95}
 .batt::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;background:currentColor;border-radius:0 2px 2px 0}
 .batt b{position:absolute;inset:1.5px;width:var(--lvl,80%);background:currentColor;border-radius:2px}
 .phone.saver .batt b{background:#ffd23f}
 .topzone{position:absolute;top:0;height:46px;width:50%;z-index:55}
 .topzone.l{left:0}.topzone.r{right:0}
-.island{position:absolute;top:var(--iy,11px);left:var(--ix,50%);transform:translateX(-50%);z-index:60;background:#000;color:#fff;border-radius:22px;height:34px;width:124px;
+.island{position:absolute;top:var(--iy,11px);left:var(--ix,50%);transform:translateX(-50%);z-index:60;background:#000;color:#fff;border-radius:22px;height:34px;width:116px;
   display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:600;overflow:hidden;cursor:pointer;
   transition:width .45s cubic-bezier(.3,1.3,.5,1),height .45s cubic-bezier(.3,1.3,.5,1),border-radius .45s;font-variant-numeric:tabular-nums}
 .island.act{width:178px}
@@ -156,6 +156,29 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .dock .app-i{font-size:0;gap:0}
 .pillsearch{margin:10px auto 0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:var(--wtxt);width:max-content;cursor:pointer}
 .pillsearch .ico{width:15px;height:15px;color:var(--acc)}
+
+/* home pages: the phone's own apps */
+.pager{flex:1;min-height:0;margin-bottom:146px;overflow:hidden;position:relative}
+.track{display:flex;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.pg{flex:0 0 100%;width:100%;min-width:0;display:flex;flex-direction:column}
+.app-i{min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.app-i b{display:block;max-width:100%;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.rt{background:rgba(255,255,255,.12)}
+.tile.rt::after{display:none}
+.tile.rt.has{background:transparent!important;border:0!important}
+.tile.rt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile.ft{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:stretch;gap:5px;padding:8px;background:rgba(255,255,255,.2)!important}
+.tile.ft i{border-radius:7px;display:block}
+.phone[data-layers="on"] .tile.rt::before,.phone[data-layers="on"] .tile.ft::before{display:none}
+.tile.ft::after{display:none}
+.fold{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;pointer-events:none;transition:opacity .2s}
+.fold.on{opacity:1;pointer-events:auto}
+.fold .fp{width:100%;max-width:380px;border-radius:34px;padding:18px 14px 12px;color:#fff;background:#1e1c2c!important}
+.fold .app-i{color:#fff}
+.fold h4{margin:0 0 10px;text-align:center;font-size:17px}
+.fold .grid{margin-top:0}
+.nc .ni{overflow:hidden}
+.nc .ni img{width:100%;height:100%;display:block}
 
 /* lock */
 #lock{z-index:20;color:var(--wtxt);transition:transform .55s cubic-bezier(.6,0,.2,1),opacity .4s}
@@ -465,20 +488,10 @@ body.mob .pwr{display:none}
       <div class="layer wall"><i></i><i></i><i></i></div>
 
       <div class="layer" id="home"><div class="home-in">
-        <div class="widgets">
-          <div class="wd glass" data-open="clock">
-            <small>ACCRA</small>
-            <div><div class="big" id="wTime">00:00</div><div class="ln" id="wDate"></div></div>
-          </div>
-          <div class="wd glass" data-open="calendar">
-            <small>UP NEXT</small>
-            <div class="ln"><b>Design review</b><br>11:30 · Studio B<br><br><b>Call Amara</b><br>14:00 · Phone</div>
-          </div>
-        </div>
-        <div class="grid" id="grid"></div>
-        <div class="pillsearch glass" id="askPill"><svg class="ico" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Ask Simon</div>
+        <div class="pager" id="pager"><div class="track" id="track"></div></div>
         <div class="dock glass" id="dock"></div>
-      </div><div class="fw" id="fw"></div><div class="dots" id="dots"><i class="on"></i><i></i></div></div>
+      </div><div class="dots" id="dots"></div>
+      <div class="fold" id="fold"><div class="fp glass"><h4>Simon tools</h4><div class="grid" id="foldGrid"></div></div></div></div>
 
       <div class="layer" id="apps"></div>
 
@@ -487,8 +500,8 @@ body.mob .pwr{display:none}
         <div class="time" id="lTime">00:00</div>
         <div class="wrow">
           <div class="lw glass"><small>Battery</small><b id="lBat">82%</b></div>
-          <div class="lw glass"><small>Next · 11:30</small><b>Design review</b></div>
-          <div class="lw glass"><small>Accra</small><b>29°</b></div>
+          <div class="lw glass"><small>Storage free</small><b id="lSto">—</b></div>
+          <div class="lw glass"><small>Apps</small><b id="lApps">—</b></div>
         </div>
         <div class="nl" id="lockN"></div>
         <div class="lk-bot">
@@ -508,7 +521,6 @@ body.mob .pwr{display:none}
         <div class="sl glass" id="slB"><div class="fill"></div><svg class="ico" viewBox="0 0 24 24" id="icB"></svg><label>Brightness</label></div>
         <div class="sl glass" id="slV"><div class="fill"></div><svg class="ico" viewBox="0 0 24 24" id="icV"></svg><label>Volume</label></div>
         <div class="sl glass" id="slA" hidden><div class="fill"></div><svg class="ico" viewBox="0 0 24 24" id="icA"></svg><label>Alarms &amp; alerts</label></div>
-        <div class="np glass" id="ccMusic"></div>
         <div class="qs" id="qs2"></div>
         <div class="tsl glass" id="tsl" hidden><b id="tLab">5 min</b><input class="rng" id="tRange" type="range" min="1" max="60" value="5" style="width:100%" aria-label="Timer minutes"><button class="btn p" id="tStart">Start timer</button></div>
       </div></div>
@@ -539,31 +551,30 @@ body.mob .pwr{display:none}
     <p class="sub">A working phone interface prototype. It runs entirely in this page, so nothing here installs on a real device. On a phone it fills the whole screen.</p>
     <h2>Permissions</h2>
     <ul>
-      <li><b>Setup screen</b> asks your phone for Camera, Location, Notifications and Contacts, using the phone’s own prompts</li>
+      <li><b>Setup screen</b> asks your phone for Camera, Notifications and Contacts, using the phone’s own prompts</li>
       <li><b>Files</b> and <b>Photos</b> open your phone’s file picker and photo library; nothing is uploaded</li>
       <li>If this viewer blocks a request, the screen says so. Open the page directly to be asked</li>
-      <li><b>Apps</b> opens the demo apps, plus a Web Apps screen with real links. A web page cannot open apps installed on a phone</li>
+      <li><b>Apps</b>: in the Android app the home screen shows the apps installed on your phone, with their real icons, and opens them. A web page cannot see those, so a browser only shows the built-in tools</li>
     </ul>
     <h2>iOS 27</h2>
     <ul>
       <li><b>Liquid Glass</b> transparency slider and layered app icons</li>
       <li><b>Siri-style assistant</b> with a swirling orb in the island, a standalone app and history</li>
       <li><b>Lock screen</b> compact clock (tap the clock) and generated wallpapers</li>
-      <li><b>Full-screen widget</b> page: swipe the home screen left</li>
-      <li><b>Camera</b> Siri Mode, grid, level and bill splitting</li>
-      <li><b>Weather</b> highlights with Conditions, Precipitation and Wind</li>
-      <li><b>Messages</b> sketching, <b>Calendar</b> holiday detection, separate alarm volume, a timer slider in Control Center</li>
+      <li><b>Home pages</b>: swipe left and right between pages of apps</li>
+      <li><b>Camera</b> with a grid and a level</li>
+      <li>Separate alarm volume and a timer slider in Control Center</li>
     </ul>
     <h2>Android 16-style</h2>
     <ul>
-      <li><b>Progress notifications</b> that update live (the delivery one)</li>
+      <li><b>Your phone’s own notifications</b>, mirrored into the shade (Android app, after you allow it)</li>
       <li><b>Grouped notifications</b> with a summary line</li>
       <li><b>Dynamic color</b> that follows the wallpaper</li>
       <li><b>Split pull-down</b>: notifications left, quick settings right</li>
       <li><b>Back gesture</b> from the left edge inside an app</li>
     </ul>
     <button class="fsb" id="fsBtn">Enter full screen</button>
-    <div class="keys-hint"><kbd>L</kbd> lock · <kbd>H</kbd> home · <kbd>Esc</kbd> back · the side button wakes and locks. Weather is sample data. The assistant matches commands locally and does not use a language model.</div>
+    <div class="keys-hint"><kbd>L</kbd> lock · <kbd>H</kbd> home · <kbd>Esc</kbd> back · the side button wakes and locks. The assistant matches commands locally and does not use a language model.</div>
   </aside>
 </div>
 
@@ -619,10 +630,9 @@ body.mob .pwr{display:none}
   P.folder = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
   const ic = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24">${P[n]}</svg>`;
   const S = {
-    geo: null,
     contacts: [],
     permNote: {},
-    perms: { apps: null, files: null, photos: null, camera: null, contacts: null, location: null, notifications: null, phone: null },
+    perms: { apps: null, files: null, photos: null, camera: null, contacts: null, notifications: null, phone: null },
     files: [],
     hist: [],
     batt: { lvl: null, chg: false },
@@ -653,9 +663,8 @@ body.mob .pwr{display:none}
     notifs: [],
     expanded: {},
     timer: null,
-    delivery: null,
     iExp: false,
-    music: { playing: false, i: 0, pos: 0 }
+    dev: null
   };
   const WALLS = [
     { n: "Dusk", base: "#0c0b1d", w: ["#6a4cff", "#ff5fa2", "#2fd0ff"], acc: "#9aa6ff", fg: "#0b0d1a", txt: "#fff", txt2: "rgba(255,255,255,.72)" },
@@ -671,13 +680,9 @@ body.mob .pwr{display:none}
     photos: { n: "Photos", i: "photo", g: "linear-gradient(160deg,#ffcf5a,#ff5f8f)" },
     webapps: { n: "All Apps", i: "grid", g: "linear-gradient(160deg,#5ee7c0,#2a8bff)" },
     contacts: { n: "Contacts", i: "user", g: "linear-gradient(160deg,#9aa0b5,#5a6078)" },
-    messages: { n: "Messages", i: "msg", g: "linear-gradient(160deg,#3fe07a,#12a850)" },
     notes: { n: "Notes", i: "note", g: "linear-gradient(160deg,#ffd75a,#f2a900)" },
     calc: { n: "Calculator", i: "calc", g: "linear-gradient(160deg,#ff9f43,#e8590c)" },
     clock: { n: "Clock", i: "clock", g: "linear-gradient(160deg,#4a4f66,#14151d)" },
-    music: { n: "Music", i: "music", g: "linear-gradient(160deg,#ff5f8f,#d11f5c)" },
-    weather: { n: "Weather", i: "weather", g: "linear-gradient(160deg,#5cc8ff,#2a6bff)" },
-    calendar: { n: "Calendar", i: "cal", g: "linear-gradient(160deg,#ff6b6b,#d62f4b)" },
     camera: { n: "Camera", i: "cam", g: "linear-gradient(160deg,#8a8d99,#34363f)" },
     settings: { n: "Settings", i: "set", g: "linear-gradient(160deg,#9aa0b5,#555a70)" },
     phone: { n: "Phone", i: "phone", g: "linear-gradient(160deg,#3fe07a,#12a850)" },
@@ -685,7 +690,6 @@ body.mob .pwr{display:none}
     sketch: { n: "Sketch", i: "brush", g: "linear-gradient(160deg,#e8a0c0,#d9779f)" },
     about: { n: "About", i: "info", g: "linear-gradient(160deg,#e58a6c,#c9553a)" }
   };
-  const TRACKS = [["Slow Harmattan", "Aya Mensimah", "linear-gradient(135deg,#ff9a4d,#c2255c)", 214], ["Kente Lights", "Aya Mensimah", "linear-gradient(135deg,#3b82f6,#10b981)", 187], ["Night Bus to Tema", "The Low Tide", "linear-gradient(135deg,#7c3aed,#ec4899)", 241], ["Glass Hours", "Nia Okoro", "linear-gradient(135deg,#06b6d4,#a78bfa)", 198]];
   const pad = (n) => String(n).padStart(2, "0");
   const fmt = (s) => Math.floor(s / 60) + ":" + pad(Math.floor(s % 60));
   const ls = { get(k, d) {
@@ -728,17 +732,324 @@ body.mob .pwr{display:none}
     const lv = bl === null ? S.saver ? 31 : 82 : bl;
     $("#sIcons").innerHTML = (S.dnd ? ic("moon") : "") + ic("sig") + (S.plane ? ic("plane") : S.wifi ? ic("wifi") : "") + (bl !== null ? `<span class="bp">${S.batt.chg ? "\u26A1" : ""}${lv}%</span>` : "") + `<span class="batt" style="--lvl:${lv}%"><b></b></span>`;
     $("#lBat").textContent = lv + "%";
+    renderWidgets();
   }
+  const TOOLS = ["phone", "contacts", "notes", "calc", "clock", "camera", "files", "photos", "webapps", "terminal", "sketch", "settings", "about"];
+  const HOME = { real: [], pg: 1, n: 1, sig: "", def: {}, asig: "", last: 0 };
+  const ICONS = /* @__PURE__ */ new Map();
+  const IQ = { q: [], run: false };
+  const fmtB = (b) => b >= 1e10 ? Math.round(b / 1e9) + " GB" : b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.round(b / 1e3) + " KB";
   function tileHTML(id) {
     const a = APPS[id];
-    return `<button class="app-i" data-app="${id}" aria-label="${a.n}"><span class="tile" style="background:${a.g}">${ic(a.i)}</span>${a.n}</button>`;
+    return `<button class="app-i" data-app="${id}" aria-label="${a.n}"><span class="tile" style="background:${a.g}">${ic(a.i)}</span><b>${a.n}</b></button>`;
   }
+  function realTile(a) {
+    return `<button class="app-i" data-pkg="${escA(a.pkg)}" aria-label="${escA(a.label)}"><span class="tile rt" data-ico="${escA(a.pkg)}"></span><b>${escA(a.label)}</b></button>`;
+  }
+  function foldTile() {
+    return `<button class="app-i" data-fold="1" aria-label="Simon tools"><span class="tile ft">${TOOLS.slice(0, 4).map((id) => `<i style="background:${APPS[id].g}"></i>`).join("")}</span><b>Simon</b></button>`;
+  }
+  const dockIds = () => NATIVE ? ["phone"] : ["phone", "notes"];
   function renderIcons() {
-    $("#grid").innerHTML = ["calendar", "clock", "weather", "notes", "calc", "camera", "files", "photos", "webapps", "contacts", "music", "terminal", "sketch", "about"].map(tileHTML).join("");
-    $("#dock").innerHTML = ["phone", "messages", "settings"].map(tileHTML).join("") + `<button class="app-i" id="dockAsk" aria-label="Simon voice assistant"><span class="tile" style="background:linear-gradient(160deg,#8b7bff,#e0559c)">${ic("spark")}</span></button>`;
     $("#lFlash").innerHTML = ic("flash");
     $("#lCam").innerHTML = ic("cam");
     $("#lFlash").classList.toggle("on", S.flash);
+  }
+  function renderDock() {
+    const t = [tileHTML("phone")];
+    if (NATIVE) {
+      let c = 0;
+      ["sms", "browser", "camera"].forEach((k) => {
+        const d = HOME.def[k];
+        if (d && d.pkg && c < 2) {
+          t.push(realTile(d));
+          c++;
+        }
+      });
+    } else t.push(tileHTML("notes"));
+    t.push(tileHTML("settings"));
+    $("#dock").innerHTML = t.join("") + `<button class="app-i" id="dockAsk" aria-label="Simon voice assistant"><span class="tile" style="background:linear-gradient(160deg,#8b7bff,#e0559c)">${ic("spark")}</span></button>`;
+    queueIcons();
+  }
+  function homeItems() {
+    if (NATIVE) return [{ f: 1 }].concat(HOME.real.map((a) => ({ a })));
+    const skip = dockIds().concat(["settings"]);
+    return TOOLS.filter((id) => skip.indexOf(id) < 0).map((id) => ({ id }));
+  }
+  const itemHTML = (it) => it.f ? foldTile() : it.a ? realTile(it.a) : tileHTML(it.id);
+  function homeMetrics() {
+    const pw = phone.clientWidth || 390, ph = phone.clientHeight || 844;
+    const cols = Math.max(4, Math.min(8, Math.floor((pw - 44 + 8) / 84)));
+    const H = ph - 70 - 146;
+    return { cols, r1: Math.max(1, Math.floor((H - 150 + 8) / 92)), r2: Math.max(2, Math.floor((H + 8) / 92)) };
+  }
+  const homeSig = (m) => m.cols + "|" + m.r1 + "|" + m.r2 + "|" + HOME.real.length;
+  function widgetsHTML() {
+    return `<div class="widgets"><div class="wd glass" data-open="clock"><small id="wZone"></small><div><div class="big" id="wTime">00:00</div><div class="ln" id="wDate"></div></div></div><div class="wd glass" data-open="settings"><small>THIS PHONE</small><div><div class="big" id="wBat">\u2014</div><div class="ln" id="wInfo"></div></div></div></div>`;
+  }
+  function renderHome() {
+    const m = homeMetrics();
+    HOME.sig = homeSig(m);
+    const items = homeItems(), pages = [];
+    let i = 0;
+    do {
+      const cap = (pages.length ? m.r2 : m.r1) * m.cols;
+      pages.push(items.slice(i, i + cap));
+      i += cap;
+    } while (i < items.length);
+    HOME.n = pages.length;
+    if (HOME.pg > HOME.n) HOME.pg = HOME.n;
+    $("#track").innerHTML = pages.map((p, k) => `<div class="pg">${k ? "" : widgetsHTML()}<div class="grid" style="grid-template-columns:repeat(${m.cols},1fr)">${p.map(itemHTML).join("")}</div></div>`).join("");
+    $("#dots").innerHTML = pages.length > 1 ? pages.map((_, k) => `<i class="${k + 1 === HOME.pg ? "on" : ""}"></i>`).join("") : "";
+    setPage(HOME.pg, true);
+    renderDock();
+    renderWidgets();
+    tick();
+  }
+  function homeRefit() {
+    if (homeSig(homeMetrics()) !== HOME.sig) renderHome();
+  }
+  function setPage(p, instant) {
+    HOME.pg = Math.max(1, Math.min(HOME.n, p));
+    const t = $("#track");
+    if (instant) t.style.transition = "none";
+    t.style.transform = "translateX(" + -(HOME.pg - 1) * 100 + "%)";
+    if (instant) {
+      void t.offsetWidth;
+      t.style.transition = "";
+    }
+    $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === HOME.pg - 1));
+    queueIcons();
+  }
+  function renderWidgets() {
+    const z = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/").pop().replace(/_/g, " ").toUpperCase();
+    const dv = S.dev || {}, b = S.batt.lvl;
+    const set = (id, fn) => {
+      const e = $(id);
+      if (e) fn(e);
+    };
+    set("#wZone", (e) => e.textContent = z || "TODAY");
+    set("#wBat", (e) => e.textContent = b === null ? "\u2014" : Math.round(b) + "%");
+    set("#wInfo", (e) => e.innerHTML = (b === null ? "Battery unavailable" : S.batt.chg ? "Charging" : "On battery") + (dv.storeFree ? "<br>" + fmtB(dv.storeFree) + " free" : ""));
+    set("#lSto", (e) => e.textContent = dv.storeFree ? fmtB(dv.storeFree) : "\u2014");
+    set("#lApps", (e) => e.textContent = NATIVE ? String(HOME.real.length || "\u2014") : String(Object.keys(APPS).length));
+  }
+  function iconPx() {
+    return Math.max(96, Math.min(160, Math.round(62 * (typeof LAYOUT !== "undefined" && LAYOUT.s || 1) * (window.devicePixelRatio || 1) / 16) * 16));
+  }
+  function getIcon(pkg) {
+    let u = ICONS.get(pkg);
+    if (u === void 0) {
+      try {
+        u = window.SimonAndroid.appIconPx(pkg, iconPx()) || "";
+      } catch (e) {
+        u = "";
+      }
+      ICONS.set(pkg, u);
+    }
+    return u;
+  }
+  function queueIcons() {
+    if (!NATIVE) return;
+    const pgOf = (el) => {
+      const g2 = el.closest(".pg");
+      return g2 ? [].indexOf.call(g2.parentNode.children, g2) + 1 : 0;
+    };
+    const els = $$("#phone [data-ico]").filter((e) => !e.dataset.d).map((e) => ({ e, d: pgOf(e) ? Math.abs(pgOf(e) - HOME.pg) : -1 }));
+    els.sort((a, b) => a.d - b.d);
+    IQ.q = els.map((x) => x.e);
+    if (!IQ.run && IQ.q.length) {
+      IQ.run = true;
+      setTimeout(nextIcon, 0);
+    }
+  }
+  function nextIcon() {
+    let el;
+    while ((el = IQ.q.shift()) && (!el.isConnected || el.dataset.d)) {
+    }
+    if (!el) {
+      IQ.run = false;
+      return;
+    }
+    el.dataset.d = "1";
+    const u = getIcon(el.dataset.ico);
+    if (u) {
+      const im = new Image();
+      im.alt = "";
+      im.draggable = false;
+      im.src = u;
+      el.appendChild(im);
+      el.classList.add("has");
+    }
+    setTimeout(nextIcon, 8);
+  }
+  function showAppInfo(pkg, host) {
+    let j = {};
+    try {
+      j = JSON.parse(window.SimonAndroid.appInfo(pkg));
+    } catch (e) {
+    }
+    const d = (t) => t ? new Date(t).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "Unknown";
+    const row = (k, v) => `<dt style="opacity:.6">${k}</dt><dd style="margin:0;word-break:break-all">${v}</dd>`;
+    const bs = "padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-weight:600";
+    const ov = document.createElement("div");
+    ov.className = "callov";
+    ov.dataset.top = "1";
+    ov.style.cssText = "background:#0c0e16;z-index:60";
+    ov.innerHTML = `<div class="av2" id="ai" style="border-radius:22px;overflow:hidden"></div><b style="font-size:22px;text-align:center;padding:0 20px">${escA(j.label || pkg)}</b>${j.system ? '<small style="opacity:.6">System app</small>' : ""}<dl style="margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;text-align:left;max-width:300px">${row("Package", escA(pkg))}${row("Version", escA(j.version || "Unknown"))}${row("Size", j.size ? fsz(j.size) : "Unknown")}${row("Installed", d(j.installed))}${row("Updated", d(j.updated))}${j.perms != null ? row("Permissions", j.perms + " requested") : ""}${j.target ? row("Built for", "Android API " + j.target) : ""}</dl><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 16px"><button id="ao" style="${bs};background:var(--acc);color:var(--accfg)">Open</button><button id="as" style="${bs}">Settings</button>${j.system ? "" : `<button id="au" style="${bs};color:#ff8a8a">Uninstall</button>`}<button id="ax" style="${bs}">Close</button></div>`;
+    host.appendChild(ov);
+    const u = getIcon(pkg);
+    if (u) {
+      const im = new Image();
+      im.src = u;
+      im.width = 96;
+      im.height = 96;
+      const a = ov.querySelector("#ai");
+      a.textContent = "";
+      a.appendChild(im);
+    }
+    ov.querySelector("#ao").onclick = () => {
+      ov.remove();
+      launchPkg(pkg);
+    };
+    ov.querySelector("#as").onclick = () => window.SimonAndroid.openAppSettings(pkg);
+    const un = ov.querySelector("#au");
+    if (un) un.onclick = () => {
+      ov.remove();
+      window.SimonAndroid.uninstallApp(pkg);
+    };
+    ov.querySelector("#ax").onclick = () => ov.remove();
+  }
+  function launchPkg(pkg) {
+    if (S.perms.apps !== true) {
+      askPerm("apps").then((ok) => {
+        if (ok) launchPkg(pkg);
+      });
+      return;
+    }
+    if (S.locked) unlock(true);
+    try {
+      window.SimonAndroid.launchApp(pkg);
+    } catch (e) {
+    }
+  }
+  function openFold() {
+    $("#foldGrid").innerHTML = TOOLS.map(tileHTML).join("");
+    $("#fold").classList.add("on");
+  }
+  function closeFold() {
+    $("#fold").classList.remove("on");
+  }
+  function loadReal() {
+    let l = [];
+    try {
+      l = JSON.parse(window.SimonAndroid.listApps());
+    } catch (e) {
+    }
+    const sig = l.map((a) => a.pkg).join(",");
+    if (sig === HOME.asig && HOME.real.length) return false;
+    HOME.asig = sig;
+    HOME.real = l;
+    return true;
+  }
+  function loadDefaults() {
+    ["sms", "browser", "camera"].forEach((k) => {
+      try {
+        HOME.def[k] = JSON.parse(window.SimonAndroid.defaultApp(k));
+      } catch (e) {
+        HOME.def[k] = {};
+      }
+    });
+  }
+  function loadContacts() {
+    if (NATIVE && !S.contacts.length && S.perms.contacts === true) {
+      try {
+        S.contacts = JSON.parse(window.SimonAndroid.getContacts()).map((x) => ({ name: x.name || "No name", tel: x.tel || "" }));
+      } catch (e) {
+      }
+    }
+  }
+  function loadDevice() {
+    if (NATIVE) {
+      try {
+        S.dev = JSON.parse(window.SimonAndroid.getDeviceInfo());
+      } catch (e) {
+        S.dev = {};
+      }
+      renderWidgets();
+      return;
+    }
+    const d = { web: true, cores: navigator.hardwareConcurrency || 0, ram: (navigator.deviceMemory || 0) * 1073741824, w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1, net: navigator.onLine ? "Online" : "Offline" };
+    S.dev = d;
+    renderWidgets();
+    try {
+      if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => {
+        d.storeTotal = e.quota;
+        d.storeFree = e.quota - e.usage;
+        renderWidgets();
+      });
+    } catch (e) {
+    }
+  }
+  function syncNative() {
+    if (!NATIVE) return;
+    const ch = loadReal();
+    loadDefaults();
+    if (S.perms.contacts === true) S.contacts = [];
+    loadContacts();
+    if (ch) renderHome();
+    else renderDock();
+    pullNotifs();
+    loadDevice();
+  }
+  window.__simonResume = () => {
+    if (Date.now() - HOME.last < 2500) return;
+    HOME.last = Date.now();
+    syncNative();
+    if (inst.settings && inst.settings.api.refresh) inst.settings.api.refresh();
+  };
+  const notifAccess = () => {
+    try {
+      return !!window.SimonAndroid.hasNotifAccess();
+    } catch (e) {
+      return false;
+    }
+  };
+  function phoneRows() {
+    const d = S.dev || {}, r = [];
+    const add = (k, v) => {
+      if (v !== void 0 && v !== null && v !== "" && v !== "undefined") r.push([k, v]);
+    };
+    if (d.web) {
+      add("Device", navigator.platform || "Browser");
+      add("Screen", d.w + " \xD7 " + d.h + (d.dpr ? " \xB7 " + d.dpr + "x" : ""));
+      add("Processor cores", d.cores);
+      if (d.ram) add("Memory", "at least " + fmtB(d.ram));
+      if (d.storeTotal) add("Browser storage", fmtB(d.storeFree) + " free of " + fmtB(d.storeTotal));
+      add("Network", d.net);
+      add("Language", navigator.language);
+      return r;
+    }
+    add("Device name", d.name);
+    add("Model", ((d.maker || "").charAt(0).toUpperCase() + (d.maker || "").slice(1) + " " + (d.model || "")).trim());
+    if (d.android) add("Android", d.android + " (API " + d.sdk + ")");
+    add("Security patch", d.patch);
+    if (d.storeTotal) add("Storage", fmtB(d.storeFree) + " free of " + fmtB(d.storeTotal));
+    if (d.ramTotal) add("Memory", fmtB(d.ramFree) + " free of " + fmtB(d.ramTotal));
+    if (d.w) add("Screen", d.w + " \xD7 " + d.h + " \xB7 " + d.dpi + " dpi");
+    if (d.cores) add("Processor", d.cores + " cores" + (d.abi ? " \xB7 " + d.abi : ""));
+    if (S.batt.lvl !== null) add("Battery", Math.round(S.batt.lvl) + "%" + (S.batt.chg ? " \xB7 charging" : "") + (d.temp ? " \xB7 " + d.temp + " \xB0C" : ""));
+    add("Network", d.net);
+    add("Carrier", d.carrier);
+    if (HOME.real.length) add("Apps installed", HOME.real.length);
+    add("Language", navigator.language);
+    add("Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (d.uptime) add("Up for", Math.floor(d.uptime / 36e5) + " h " + Math.floor(d.uptime / 6e4) % 60 + " min");
+    return r;
+  }
+  function phoneSec() {
+    const rows = phoneRows();
+    return `<div class="sect">Your phone</div><div class="list">${rows.length ? rows.map((x) => `<div class="li"><span class="g">${x[0]}</span><span class="t">${escA(x[1])}</span></div>`).join("") : '<div class="li"><span class="g">Reading your phone\u2026</span></div>'}</div>` + (NATIVE ? `<div class="list" style="margin-top:10px"><div class="li"><span class="g">Phone notifications<small>${notifAccess() ? "Your phone\u2019s notifications show up here." : "Show your phone\u2019s real notifications in Simon OS. Android asks you to allow it."}</small></span><button class="btn p" id="na" style="padding:9px 14px">${notifAccess() ? "Manage" : "Allow"}</button></div></div>` : "");
   }
   const inst = {};
   function openApp(id, fromEl) {
@@ -750,6 +1061,7 @@ body.mob .pwr{display:none}
     }
     if (S.locked) unlock(true);
     closePanels();
+    closeFold();
     const layer = $("#apps");
     if (S.active && S.active !== id) {
       const prev = inst[S.active];
@@ -782,7 +1094,7 @@ body.mob .pwr{display:none}
       S.open = S.open.filter((x) => x !== id);
       S.open.push(id);
     }
-    const r = fromEl || $(`#grid [data-app="${id}"]`) || $(`#dock [data-app="${id}"]`);
+    const r = fromEl || $(`#home [data-app="${id}"]`);
     if (r) {
       const b = r.getBoundingClientRect(), p = phone.getBoundingClientRect(), k = p.width / 390;
       el.style.transformOrigin = `${(b.left + b.width / 2 - p.left) / k}px ${(b.top + b.height / 2 - p.top) / k}px`;
@@ -803,6 +1115,7 @@ body.mob .pwr{display:none}
     closePanels();
     closeSwitcher();
     closeAssist();
+    closeFold();
     if (S.active) {
       const el = inst[S.active];
       if (el.api && el.api.stop) el.api.stop();
@@ -865,7 +1178,6 @@ body.mob .pwr{display:none}
     closeSwitcher();
     $("#shade").classList.remove("on");
     renderQS();
-    renderCCMusic();
     $("#cc").classList.add("on");
   }
   function renderQS() {
@@ -881,10 +1193,6 @@ body.mob .pwr{display:none}
     $("#slV label").textContent = S.matchVol ? "Volume" : "Ringtone";
     $("#slB .fill").style.width = S.bright + "%";
     $("#slV .fill").style.width = S.vol + "%";
-  }
-  function renderCCMusic() {
-    const t = TRACKS[S.music.i];
-    $("#ccMusic").innerHTML = `<div class="art" style="background:${t[2]}"></div><div class="tt"><b>${t[0]}</b><span>${t[1]}</span></div><button class="pb" id="ccPP" aria-label="Play or pause">${ic(S.music.playing ? "pause" : "play").replace('class="ico"', 'class="ico" style="fill:currentColor;stroke:none;width:20px;height:20px"')}</button>`;
   }
   let nid = 1;
   const ago = (t) => {
@@ -905,13 +1213,17 @@ body.mob .pwr{display:none}
     return n;
   }
   function cardHTML(n) {
-    const a = APPS[n.app] || { n: n.appName || "Errands", i: n.icon || "moped", g: n.g || "linear-gradient(160deg,#8b7bff,#e0559c)" };
-    let prog = "";
-    if (n.prog) {
-      const p = n.prog;
-      prog = `<div class="prog"><div class="trk"><b style="width:${p.pct}%"></b><span class="rider" style="left:${Math.max(3, Math.min(97, p.pct))}%">${ic(p.pct >= 100 ? "plus" : "moped")}</span></div><div class="stg"><span>Packed</span><span>On the way</span><span>Arrived</span></div></div>`;
+    const a = APPS[n.app];
+    let ico, name;
+    if (n.src === "phone") {
+      ico = `<span class="ni" data-ico="${escA(n.pkg)}" style="background:rgba(255,255,255,.14)"></span>`;
+      name = n.appName || n.pkg;
+    } else {
+      const b = a || { n: n.appName || "Simon OS", i: n.icon || "bell", g: n.g || "linear-gradient(160deg,#8b7bff,#e0559c)" };
+      ico = `<span class="ni" style="background:${b.g}">${ic(b.i)}</span>`;
+      name = b.n;
     }
-    return `<div class="nc glass" data-n="${n.id}" data-app="${n.app}"><span class="ni" style="background:${a.g}">${ic(a.i)}</span><div class="nb"><div class="nh"><span>${a.n}</span><span>${ago(n.t)}</span></div><div class="nt">${n.title}</div><div class="nm">${n.body || ""}</div>${prog}</div><span class="x" data-x="${n.id}" role="button" aria-label="Dismiss">\xD7</span></div>`;
+    return `<div class="nc glass" data-n="${n.id}" data-app="${escA(n.app)}">${ico}<div class="nb"><div class="nh"><span>${escA(name)}</span><span>${ago(n.t)}</span></div><div class="nt">${escA(n.title || "")}</div><div class="nm">${escA(n.body || "")}</div></div><span class="x" data-x="${n.id}" role="button" aria-label="Dismiss">\xD7</span></div>`;
   }
   function renderNotifs() {
     const groups = {};
@@ -920,7 +1232,7 @@ body.mob .pwr{display:none}
     Object.keys(groups).forEach((app) => {
       const g2 = groups[app], open = S.expanded[app];
       html += '<div class="ng">';
-      if (g2.length > 1 && S.summ) html += `<div class="sumline">${ic("spark")}Summary: ${g2.length} new, latest \u201C${g2[0].title}\u201D</div>`;
+      if (g2.length > 1 && S.summ) html += `<div class="sumline">${ic("spark")}Summary: ${g2.length} new, latest \u201C${escA(g2[0].title || "")}\u201D</div>`;
       if (g2.length > 1 && !open) {
         html += cardHTML(g2[0]) + `<div class="nc more glass" data-exp="${app}"></div><div class="sumline" data-exp="${app}" style="cursor:pointer;opacity:.7">Show ${g2.length - 1} more</div>`;
       } else html += g2.map(cardHTML).join("");
@@ -929,18 +1241,56 @@ body.mob .pwr{display:none}
     if (!html) html = '<div style="text-align:center;opacity:.7;padding:40px 0;font-weight:600">No notifications</div>';
     $("#shadeN").innerHTML = html;
     $("#lockN").innerHTML = S.notifs.length ? html : "";
+    queueIcons();
   }
   function banner(n) {
     const b = $("#banner");
     b.innerHTML = cardHTML(n).replace('class="nc glass"', 'class="nc glass" style="cursor:pointer"');
     b.classList.add("on");
+    queueIcons();
     clearTimeout(banner.t);
     banner.t = setTimeout(() => b.classList.remove("on"), 3800);
+  }
+  function dismissN(n) {
+    if (n && n.src === "phone") {
+      try {
+        window.SimonAndroid.dismissNotif(n.key);
+      } catch (e) {
+      }
+    }
+  }
+  function openNotifCard(c) {
+    const id = +c.dataset.n, n = S.notifs.find((x) => x.id === id);
+    S.notifs = S.notifs.filter((x) => x.id !== id);
+    renderNotifs();
+    $("#banner").classList.remove("on");
+    if (n && n.src === "phone") {
+      unlock(true);
+      closePanels();
+      try {
+        window.SimonAndroid.openNotif(n.key, n.pkg);
+      } catch (e) {
+      }
+      return;
+    }
+    const app = c.dataset.app;
+    unlock(true);
+    if (APPS[app]) {
+      closePanels();
+      openApp(app, c);
+    }
+  }
+  function clearAllNotifs() {
+    S.notifs.forEach(dismissN);
+    S.notifs = [];
+    S.expanded = {};
+    renderNotifs();
   }
   function onNotifClick(e) {
     const x = e.target.closest("[data-x]");
     if (x) {
       const id = +x.dataset.x;
+      dismissN(S.notifs.find((n) => n.id === id));
       S.notifs = S.notifs.filter((n) => n.id !== id);
       renderNotifs();
       e.stopPropagation();
@@ -953,28 +1303,37 @@ body.mob .pwr{display:none}
       return;
     }
     const c = e.target.closest(".nc");
-    if (c) {
-      const app = c.dataset.app;
-      const id = +c.dataset.n;
-      S.notifs = S.notifs.filter((n) => n.id !== id);
-      renderNotifs();
-      $("#banner").classList.remove("on");
-      if (APPS[app]) {
-        unlock();
-        openApp(app, c);
-      } else {
-        unlock();
-      }
+    if (c) openNotifCard(c);
+  }
+  let nFirst = true;
+  const seenN = {};
+  window.__simonNotifs = (list) => {
+    const old = {};
+    S.notifs.forEach((n) => {
+      if (n.src === "phone") old[n.key] = n;
+    });
+    const mine = S.notifs.filter((n) => n.src !== "phone"), fresh = [];
+    const cur = (list || []).map((x) => {
+      const o = old[x.key], n = { id: o ? o.id : nid++, src: "phone", key: x.key, pkg: x.pkg, app: x.pkg, appName: x.app || x.pkg, title: x.title || x.app || "", body: x.text || "", t: x.t || Date.now() };
+      if (!o && !nFirst && !seenN[x.key]) fresh.push(n);
+      seenN[x.key] = 1;
+      return n;
+    });
+    S.notifs = mine.concat(cur).sort((a, b) => b.t - a.t);
+    renderNotifs();
+    nFirst = false;
+    if (fresh.length && !S.dnd && !S.plane) banner(fresh[0]);
+  };
+  function pullNotifs() {
+    if (!NATIVE) return;
+    try {
+      window.__simonNotifs(JSON.parse(window.SimonAndroid.getNotifications()));
+    } catch (e) {
     }
   }
   function activities() {
     const a = [];
     if (S.timer) a.push({ k: "timer", c: "#ff9f43", i: "timer", t: "Timer", s: fmt(S.timer.remain), pct: 1 - S.timer.remain / S.timer.total, btn: S.timer.running ? "pause" : "play" });
-    if (S.delivery && S.delivery.pct < 100) a.push({ k: "del", c: "#8b7bff", i: "moped", t: "Order #4821", s: `${Math.max(1, Math.round((100 - S.delivery.pct) / 100 * 12))} min away`, pct: S.delivery.pct / 100 });
-    if (S.music.playing) {
-      const t = TRACKS[S.music.i];
-      a.push({ k: "mus", c: t[2], i: "music", t: t[0], s: t[1], pct: S.music.pos / t[3], btn: "pause" });
-    }
     return a;
   }
   function renderIsland() {
@@ -996,7 +1355,7 @@ body.mob .pwr{display:none}
       el.style.height = "";
       if (a.length) {
         const x = a[0];
-        el.innerHTML = x.k === "mus" ? `<span class="eq"><i></i><i></i><i></i></span><span>${TRACKS[S.music.i][0].slice(0, 14)}</span>` : `<span style="color:${x.c};display:flex">${ic(x.i)}</span><span>${x.s}</span>`;
+        el.innerHTML = `<span style="color:${x.c};display:flex">${ic(x.i)}</span><span>${x.s}</span>`;
       } else el.innerHTML = "";
     }
   }
@@ -1004,11 +1363,15 @@ body.mob .pwr{display:none}
     const d = /* @__PURE__ */ new Date();
     const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
     const ds = d.toLocaleDateString(void 0, { weekday: "long", month: "long", day: "numeric" });
-    $("#sTime").textContent = hm;
-    $("#lTime").textContent = hm;
-    $("#wTime").textContent = hm;
-    $("#lDate").textContent = ds;
-    $("#wDate").textContent = ds;
+    const T = (sel, v) => {
+      const e = $(sel);
+      if (e) e.textContent = v;
+    };
+    T("#sTime", hm);
+    T("#lTime", hm);
+    T("#wTime", hm);
+    T("#lDate", ds);
+    T("#wDate", ds);
     if (S.timer && S.timer.running) {
       S.timer.remain = Math.max(0, Math.round((S.timer.end - Date.now()) / 1e3));
       if (S.timer.remain <= 0) {
@@ -1017,151 +1380,11 @@ body.mob .pwr{display:none}
         if (inst.clock && inst.clock.api.refresh) inst.clock.api.refresh();
       }
     }
-    if (S.music.playing) {
-      S.music.pos++;
-      if (S.music.pos >= TRACKS[S.music.i][3]) musicNext();
-    }
     renderIsland();
     if (inst.clock && inst.clock.api.tick) inst.clock.api.tick();
-    if (inst.music && inst.music.api.tick) inst.music.api.tick();
-  }
-  function deliveryTick() {
-    const D = S.delivery;
-    if (!D || D.pct >= 100) return;
-    D.pct = Math.min(100, D.pct + 5);
-    const n = S.notifs.find((x) => x.id === D.nid);
-    if (n) {
-      const left = Math.max(1, Math.round((100 - D.pct) / 100 * 12));
-      n.prog.pct = D.pct;
-      n.body = D.pct >= 100 ? "Your courier has arrived." : `Courier is ${left} min away`;
-      n.title = D.pct >= 100 ? "Order #4821 has arrived" : D.pct < 25 ? "Your order is packed" : "Your order is on the way";
-    }
-    if (D.pct >= 100) {
-      banner(n || {});
-      if (!n) {
-      }
-    }
-    const sh = document.querySelectorAll(".prog");
-    renderNotifs();
-  }
-  function musicToggle() {
-    S.music.playing = !S.music.playing;
-    renderIsland();
-    renderCCMusic();
-    if (inst.music && inst.music.api.refresh) inst.music.api.refresh();
-  }
-  function musicNext(d = 1) {
-    S.music.i = (S.music.i + d + TRACKS.length) % TRACKS.length;
-    S.music.pos = 0;
-    renderCCMusic();
-    renderIsland();
-    if (inst.music && inst.music.api.refresh) inst.music.api.refresh();
   }
   const hdr = (title, right = "") => `<div class="ah"><h2>${title}</h2>${right}</div>`;
   const BUILD = {};
-  function seedPeople() {
-    if (!S.people) S.people = [{ n: "Amara Osei", c: "#e0559c", m: [["them", "Are we still on for the design review?"], ["me", "Yes, 11:30 in Studio B."], ["them", "Perfect. I will bring the new icon set."]] }, { n: "Kwame Boateng", c: "#3b82f6", m: [["them", "Match tonight? I booked the pitch."]] }, { n: "Studio Crew", c: "#10b981", m: [["them", "Build 27 is out. Nothing is on fire."]] }];
-  }
-  BUILD.messages = function(root) {
-    seedPeople();
-    const people = S.people;
-    const replies = ["Sounds good.", "Ha, I like that.", "Give me ten minutes.", "Let me check and get back to you.", "Done. Sending it over now."];
-    let cur = null, ri = 0;
-    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const prev = (t) => t.startsWith("<img") ? "Sketch" : t;
-    function list() {
-      cur = null;
-      root.innerHTML = `<div class="body">${hdr("Messages", `<button class="rnd" aria-label="New message">${ic("plus")}</button>`)}<div class="list">${people.map((p, i) => `<button class="li" data-p="${i}" style="width:100%;text-align:left"><span class="av" style="background:${p.c}">${p.n[0]}</span><span class="g"><b>${p.n}</b><small>${prev(p.m[p.m.length - 1][1])}</small></span><span class="t">now</span></button>`).join("")}</div></div>`;
-    }
-    function chat(i) {
-      cur = i;
-      const p = people[i];
-      root.innerHTML = `<div class="body"><div class="ah"><button class="back" id="mb">${ic("back")}Messages</button><span class="av" style="background:${p.c};width:34px;height:34px;font-size:14px">${p.n[0]}</span></div><div class="chat" id="ch" style="padding-bottom:110px"></div></div><form class="composer" id="cf"><button type="button" class="rnd" id="cd" aria-label="Sketch">${ic("draw")}</button><input id="ci" placeholder="Message" autocomplete="off"><button class="rnd" style="background:var(--acc);color:var(--accfg)" aria-label="Send">&#8593;</button></form>`;
-      const ch = root.querySelector("#ch");
-      p.m.forEach(([w, t]) => ch.insertAdjacentHTML("beforeend", `<div class="bub ${w}">${t}</div>`));
-      root.querySelector("#mb").onclick = () => {
-        list();
-        bind();
-      };
-      root.querySelector("#cd").onclick = () => sketch(p, ch);
-      root.querySelector("#cf").onsubmit = (e) => {
-        e.preventDefault();
-        const v = root.querySelector("#ci").value.trim();
-        if (!v) return;
-        root.querySelector("#ci").value = "";
-        const h = esc(v);
-        p.m.push(["me", h]);
-        ch.insertAdjacentHTML("beforeend", `<div class="bub me">${h}</div>`);
-        setTimeout(() => {
-          const r = replies[ri++ % replies.length];
-          p.m.push(["them", r]);
-          if (cur === people.indexOf(p) && S.active === "messages") {
-            ch.insertAdjacentHTML("beforeend", `<div class="bub them">${r}</div>`);
-          } else notify({ app: "messages", title: p.n, body: r });
-        }, 1100);
-      };
-    }
-    function sketch(p, ch) {
-      const ov = document.createElement("div");
-      ov.style.cssText = "position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.5);display:grid;place-items:center";
-      ov.innerHTML = `<div class="glass" style="padding:14px;border-radius:28px;width:340px;color:var(--txt)"><canvas width="312" height="260" style="background:#fff;border-radius:18px;touch-action:none;display:block;width:312px;height:260px"></canvas><div class="row2" style="margin-top:12px"><button class="btn" data-a="x">Cancel</button><button class="btn" data-a="c">Clear</button><button class="btn p" data-a="s">Send</button></div></div>`;
-      root.appendChild(ov);
-      const c = ov.querySelector("canvas"), g2 = c.getContext("2d");
-      g2.lineWidth = 4;
-      g2.lineCap = "round";
-      g2.lineJoin = "round";
-      g2.strokeStyle = "#14151a";
-      let d = false, ink = false;
-      const pos = (e) => {
-        const r = c.getBoundingClientRect();
-        return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height];
-      };
-      c.onpointerdown = (e) => {
-        d = true;
-        ink = true;
-        c.setPointerCapture(e.pointerId);
-        const [x, y] = pos(e);
-        g2.beginPath();
-        g2.moveTo(x, y);
-        g2.lineTo(x + 0.1, y);
-        g2.stroke();
-      };
-      c.onpointermove = (e) => {
-        if (!d) return;
-        const [x, y] = pos(e);
-        g2.lineTo(x, y);
-        g2.stroke();
-      };
-      c.onpointerup = () => d = false;
-      ov.onclick = (e) => {
-        const a = e.target.closest("[data-a]");
-        if (!a) return;
-        if (a.dataset.a === "x") ov.remove();
-        else if (a.dataset.a === "c") {
-          g2.clearRect(0, 0, c.width, c.height);
-          ink = false;
-        } else if (ink) {
-          const h = `<img alt="Sketch" src="${c.toDataURL()}">`;
-          p.m.push(["me", h]);
-          ch.insertAdjacentHTML("beforeend", h);
-          ov.remove();
-        }
-      };
-    }
-    function bind() {
-      root.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => chat(+b.dataset.p));
-    }
-    list();
-    bind();
-    return { back() {
-      if (cur !== null) {
-        list();
-        bind();
-        return true;
-      }
-      return false;
-    } };
-  };
   BUILD.notes = function(root) {
     let notes = ls.get("simon.notes", [{ id: 1, t: "Welcome to Simon OS\nSwipe up on the bar to go home. Hold to see recent apps." }, { id: 2, t: "Groceries\nPlantain, tomatoes, groundnuts, ginger" }]), cur = null;
     const save = () => ls.set("simon.notes", notes);
@@ -1240,10 +1463,8 @@ body.mob .pwr{display:none}
     const KEYS = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", "+"], ["#", ""]];
     const api = {};
     function contactsList() {
-      seedPeople();
-      const real = S.contacts.map((c) => ({ n: c.name, t: c.tel }));
-      const demo = S.people.map((p) => ({ n: p.n, t: "" }));
-      return real.concat(demo);
+      loadContacts();
+      return S.contacts.map((c) => ({ n: c.name, t: c.tel }));
     }
     function draw() {
       const tabs = `<div class="tabs">${[["keys", "Keypad"], ["rec", "Recents"], ["con", "Contacts"]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -1251,7 +1472,7 @@ body.mob .pwr{display:none}
       if (tab === "keys") body = `<div class="num" id="pn">${num || "&nbsp;"}</div><div class="keys">${KEYS.map(([k, l]) => `<button data-k="${k}">${k}<small>${l || "&nbsp;"}</small></button>`).join("")}</div><div class="act"><span style="width:44px"></span><button class="callb" id="cb" aria-label="Call">${ic("phone")}</button><button class="bk" id="bk" aria-label="Delete">\u232B</button></div>`;
       else if (tab === "rec") {
         const l = ls.get("simon.calls", []);
-        body = `<div class="lst">${l.length ? l.map((c) => `<button class="it" data-n="${escA(c.num)}" data-nm="${escA(c.n)}"><div><b>${escA(c.n)}</b><small>${new Date(c.t).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}</small></div></button>`).join("") : '<p style="padding:20px;color:var(--txt2)">No calls yet. Use the keypad, Contacts, or say \u201CCall Amara\u201D to Simon.</p>'}</div>`;
+        body = `<div class="lst">${l.length ? l.map((c) => `<button class="it" data-n="${escA(c.num)}" data-nm="${escA(c.n)}"><div><b>${escA(c.n)}</b><small>${new Date(c.t).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}</small></div></button>`).join("") : '<p style="padding:20px;color:var(--txt2)">No calls yet. Use the keypad, Contacts, or tell Simon who to call.</p>'}</div>`;
       } else {
         const l = contactsList();
         body = `<div class="lst">${l.map((c) => `<button class="it" data-n="${escA(c.t)}" data-nm="${escA(c.n)}"><div><b>${escA(c.n)}</b><small>${c.t ? escA(c.t) : "No number saved"}</small></div></button>`).join("")}</div>`;
@@ -1455,7 +1676,7 @@ body.mob .pwr{display:none}
     } };
   };
   BUILD.about = function(root) {
-    root.innerHTML = `<div class="abt"><div class="lg"><svg viewBox="0 0 512 512" width="92" height="92" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset="1" stop-color="#5b2a86"/></linearGradient><radialGradient id="ls" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff5f7e"/></radialGradient><clipPath id="lc"><rect width="512" height="512" rx="120"/></clipPath></defs><g clip-path="url(#lc)"><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="215" r="112" fill="url(#ls)"/><path d="M0 360C90 300 170 300 256 345C340 388 430 380 512 320L512 512L0 512Z" fill="#7b3a9c"/><path d="M0 410C100 365 190 372 270 405C350 438 440 430 512 392L512 512L0 512Z" fill="#2a1560"/></g></svg></div><h1>Simon OS</h1><div class="v">Version 27.0 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${Object.keys(APPS).length}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd></dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>One system, two sources.</b><br>From Simon OS: Phone, Messages, Music, Camera, Photos, Weather, Calendar, Clock, Contacts and the Simon voice assistant.<br>From Simonos: Terminal, Sketch, About, the Dusk Dunes, Ember and Blueprint wallpapers.<br>Shared: Notes, Calculator, Files and Settings.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
+    root.innerHTML = `<div class="abt"><div class="lg"><svg viewBox="0 0 512 512" width="92" height="92" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset="1" stop-color="#5b2a86"/></linearGradient><radialGradient id="ls" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff5f7e"/></radialGradient><clipPath id="lc"><rect width="512" height="512" rx="120"/></clipPath></defs><g clip-path="url(#lc)"><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="215" r="112" fill="url(#ls)"/><path d="M0 360C90 300 170 300 256 345C340 388 430 380 512 320L512 512L0 512Z" fill="#7b3a9c"/><path d="M0 410C100 365 190 372 270 405C350 438 440 430 512 392L512 512L0 512Z" fill="#2a1560"/></g></svg></div><h1>Simon OS</h1><div class="v">Version 27.1 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${NATIVE ? HOME.real.length + " on this phone" : Object.keys(APPS).length + " built in"}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd>${S.dev && S.dev.model ? `<dt>Phone</dt><dd>${escA(S.dev.name || S.dev.model)}</dd><dt>Android</dt><dd>${escA(S.dev.android || "")}</dd>` : ""}</dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>Your phone, your apps.</b><br>Simon OS shows the apps installed on your phone with their real icons, your contacts, your notifications, and details like battery and storage. Built in: Phone, Contacts, Notes, Calculator, Clock, Camera, Files, Photos, Terminal, Sketch, Settings and the Simon voice assistant.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
     if (window.SimonAndroid) {
       try {
         const on = window.SimonAndroid.isDefaultHome();
@@ -1528,7 +1749,8 @@ body.mob .pwr{display:none}
   };
   BUILD.clock = function(root) {
     let tab = "timer", sw = { run: false, t0: 0, acc: 0, laps: [] }, api = {};
-    const zones = [["Accra", "Africa/Accra"], ["London", "Europe/London"], ["New York", "America/New_York"], ["Tokyo", "Asia/Tokyo"], ["Sydney", "Australia/Sydney"]];
+    const dz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const zones = [[dz.split("/").pop().replace(/_/g, " "), dz]].concat([["London", "Europe/London"], ["New York", "America/New_York"], ["Tokyo", "Asia/Tokyo"], ["Sydney", "Australia/Sydney"], ["Accra", "Africa/Accra"]].filter((z) => z[1] !== dz));
     function draw() {
       let body = "";
       if (tab === "timer") {
@@ -1613,107 +1835,11 @@ body.mob .pwr{display:none}
     draw();
     return api;
   };
-  BUILD.music = function(root) {
-    const api = {};
-    function draw() {
-      const t = TRACKS[S.music.i];
-      root.innerHTML = `<div class="body">${hdr("Now Playing")}<div class="mus ${S.music.playing ? "pl" : ""}"><div class="cover" style="background:${t[2]}"></div><h3>${t[0]}</h3><p>${t[1]}</p><div class="sk"><span id="mp">${fmt(S.music.pos)}</span><div class="tr"><b id="mb" style="width:${S.music.pos / t[3] * 100}%"></b></div><span>${fmt(t[3])}</span></div><div class="ctl"><button id="pv" aria-label="Previous">${ic("prev")}</button><button class="pp" id="pp" aria-label="Play or pause">${ic(S.music.playing ? "pause" : "play")}</button><button id="nx" aria-label="Next">${ic("next")}</button></div></div></div>`;
-      root.querySelector("#pp").onclick = musicToggle;
-      root.querySelector("#nx").onclick = () => musicNext(1);
-      root.querySelector("#pv").onclick = () => musicNext(-1);
-      root.querySelector(".cover").insertAdjacentHTML("beforeend", '<div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 50%)"></div>');
-    }
-    api.refresh = draw;
-    api.tick = () => {
-      const t = TRACKS[S.music.i], mp = root.querySelector("#mp"), mb = root.querySelector("#mb");
-      if (mp) mp.textContent = fmt(S.music.pos);
-      if (mb) mb.style.width = S.music.pos / t[3] * 100 + "%";
-    };
-    draw();
-    return api;
-  };
-  BUILD.weather = function(root) {
-    let tab = "cond";
-    const H = [["Now", 29, 10, 12], ["10", 30, 10, 14], ["11", 31, 20, 15], ["12", 32, 40, 18], ["13", 32, 60, 22], ["14", 31, 70, 26], ["15", 30, 50, 24], ["16", 29, 30, 18]];
-    const days = [["Mon", 24, 32], ["Tue", 24, 31], ["Wed", 23, 30], ["Thu", 24, 33], ["Fri", 25, 33]];
-    const rain = H.reduce((a, b) => b[2] > a[2] ? b : a), wind = H.reduce((a, b) => b[3] > a[3] ? b : a);
-    function draw() {
-      const cell = (h) => tab === "cond" ? `${ic(h[2] >= 40 ? "weather" : "sun").replace('class="ico"', 'class="ico" style="color:' + (h[2] >= 40 ? "#7cc4ff" : "#ffb347") + '"')}<span>${h[1]}\xB0</span>` : tab === "rain" ? `<span style="color:#7cc4ff">${h[2]}%</span><span style="height:34px;width:6px;border-radius:3px;background:var(--glass2);position:relative;margin:auto"><b style="position:absolute;left:0;right:0;bottom:0;height:${h[2]}%;border-radius:3px;background:#7cc4ff"></b></span>` : `<span>${h[3]}</span><small style="color:var(--txt2)">km/h</small>`;
-      root.innerHTML = `<div class="body"><div class="wx"><div class="hero"><div style="font-weight:600;font-size:22px">${S.geo ? "Your location" : "Accra"}</div>${S.geo ? `<div style="color:var(--txt2);font-size:12px">${S.geo.lat.toFixed(2)}, ${S.geo.lon.toFixed(2)}</div>` : ""}<div class="big">29\xB0</div><div style="color:var(--txt2);font-weight:600">Partly cloudy \xB7 H 32\xB0 L 24\xB0</div></div></div>
-    <div class="insight"><b>Highlights</b>Rain is most likely at ${rain[0]}:00 (${rain[2]}%). Wind peaks at ${wind[3]} km/h around ${wind[0]}:00.</div>
-    <div class="seg"><button data-t="cond" class="${tab === "cond" ? "on" : ""}">Conditions</button><button data-t="rain" class="${tab === "rain" ? "on" : ""}">Precipitation</button><button data-t="wind" class="${tab === "wind" ? "on" : ""}">Wind</button></div>
-    <div class="list" style="margin-bottom:14px"><div class="hrs">${H.map((h) => `<div><span>${h[0]}</span>${cell(h)}</div>`).join("")}</div></div>
-    <div class="list">${days.map((d) => `<div class="dr"><span class="nm">${d[0]}</span><span style="color:var(--txt2);width:30px">${d[1]}\xB0</span><span class="bar"><b style="left:${(d[1] - 22) * 9}%;right:${100 - (d[2] - 22) * 9}%"></b></span><span style="width:30px;text-align:right">${d[2]}\xB0</span></div>`).join("")}</div><p style="text-align:center;color:var(--txt2);font-size:12px">Sample data for the demo</p></div>`;
-      root.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
-        tab = b.dataset.t;
-        draw();
-      });
-    }
-    draw();
-    return {};
-  };
-  BUILD.calendar = function(root) {
-    const now = /* @__PURE__ */ new Date();
-    let y = now.getFullYear(), m = now.getMonth(), sel = now.getDate();
-    const ev = { 0: [["Design review", "11:30", "Studio B"], ["Call Amara", "14:00", "Phone"]], 2: [["Lunch with Kwame", "13:00", "Osu"]], 5: [["Ship build 28", "10:00", "Studio"]] };
-    const HOL = { "01-01": "New Year's Day", "03-06": "Independence Day", "05-01": "Workers' Day", "12-25": "Christmas Day" };
-    const keep = S.holKeep = S.holKeep || {};
-    function draw() {
-      const first = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate(), isNow = y === now.getFullYear() && m === now.getMonth();
-      let cells = "";
-      ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => cells += `<div class="h">${d}</div>`);
-      for (let i = 0; i < first; i++) cells += "<span></span>";
-      for (let d = 1; d <= dim; d++) {
-        const off2 = isNow ? d - now.getDate() : 99;
-        const hk2 = pad(m + 1) + "-" + pad(d);
-        const dot = HOL[hk2] ? '<i style="background:#ff6b6b;opacity:1"></i>' : isNow && ev[off2] ? "<i></i>" : "";
-        cells += `<button data-d="${d}" class="${isNow && d === now.getDate() ? "t" : ""} ${d === sel ? "s" : ""}">${d}${dot}</button>`;
-      }
-      const off = isNow ? sel - now.getDate() : 99;
-      const list = ev[off] || [];
-      const hk = pad(m + 1) + "-" + pad(sel), hol = HOL[hk], kid = y + "-" + hk, kp = keep[kid] !== false;
-      root.innerHTML = `<div class="body">${hdr(new Date(y, m, 1).toLocaleDateString(void 0, { month: "long", year: "numeric" }), `<span style="display:flex;gap:8px"><button class="rnd" id="cp" aria-label="Previous month">${ic("back")}</button><button class="rnd" id="cn" aria-label="Next month" style="transform:scaleX(-1)">${ic("back")}</button></span>`)}<div class="cal">${cells}</div>${hol ? `<div class="hol"><div class="li"><span class="g"><b>${hol}</b><small>Holiday detected. Keep your alarms on for this day?</small></span><button class="sw ${kp ? "on" : ""}" id="hk" aria-label="Keep alarms"></button></div></div>` : ""}<div class="sect">Events</div><div class="list">${list.map((e) => `<div class="li"><span style="width:4px;align-self:stretch;border-radius:2px;background:var(--acc)"></span><span class="g"><b>${e[0]}</b><small>${e[2]}</small></span><span class="t">${e[1]}</span></div>`).join("") || '<div class="li"><span class="g" style="color:var(--txt2)">Nothing planned</span></div>'}</div></div>`;
-      root.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => {
-        sel = +b.dataset.d;
-        draw();
-      });
-      root.querySelector("#cp").onclick = () => {
-        m--;
-        if (m < 0) {
-          m = 11;
-          y--;
-        }
-        sel = 1;
-        draw();
-      };
-      root.querySelector("#cn").onclick = () => {
-        m++;
-        if (m > 11) {
-          m = 0;
-          y++;
-        }
-        sel = 1;
-        draw();
-      };
-      const k = root.querySelector("#hk");
-      if (k) k.onclick = () => {
-        keep[kid] = !kp;
-        draw();
-      };
-    }
-    draw();
-    return {};
-  };
   BUILD.camera = function(root) {
     let z = 1, shots = 0, mode = "Photo", grid = false, lvl = true, chip = null, stream = null, live = false, note = "";
     const api = {};
-    const items = [["Jollof rice", 42], ["Grilled tilapia", 58], ["Drinks", 28]], tot = items.reduce((a, b) => a + b[1], 0), each = (tot / 3).toFixed(2);
     function overlay() {
-      let card = "";
-      if (chip === "nut") card = '<div class="bill"><b>Nutrition (per serving)</b><div><span>Energy</span><span>212 kcal</span></div><div><span>Protein</span><span>6 g</span></div><div><span>Sugar</span><span>9 g</span></div></div>';
-      if (chip === "con") card = '<div class="bill"><b>Contact found</b><div><span>Amara Osei</span><span>Design lead</span></div></div>';
-      if (chip === "bill") card = `<div class="bill"><b>Example receipt</b>${items.map((i) => `<div><span>${i[0]}</span><span>${i[1].toFixed(2)}</span></div>`).join("")}<div class="tot"><span>Total</span><span>${tot.toFixed(2)}</span></div><div><span>Split 3 ways</span><span>${each} each</span></div><button data-send>Request ${each} from 2 people</button></div>`;
-      return `<div class="sm"><span class="orb"></span><div class="chips"><button data-c="nut">Nutrition</button><button data-c="con">Contact</button><button data-c="bill">Split bill</button></div>${card}</div>`;
+      return "";
     }
     function stop() {
       if (stream) {
@@ -1791,16 +1917,6 @@ body.mob .pwr{display:none}
           draw();
         }
       };
-      root.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
-        chip = chip === b.dataset.c ? null : b.dataset.c;
-        draw();
-      });
-      const sd = root.querySelector("[data-send]");
-      if (sd) sd.onclick = () => {
-        chip = null;
-        draw();
-        notify({ app: "camera", title: "Requests sent", body: `${each} requested from 2 people`, force: true });
-      };
       root.querySelector("#sh").onclick = () => {
         const f = $("#flash");
         f.classList.add("on");
@@ -1854,6 +1970,7 @@ body.mob .pwr{display:none}
     }
     function draw() {
       root.innerHTML = `<div class="body">${hdr("Settings")}
+    ${phoneSec()}
     <div class="sect">Liquid Glass</div><div class="list">
       <div class="li"><span class="g">Transparency<small>Clearer to more opaque</small></span><input class="rng" type="range" min="10" max="90" value="${S.op}" id="rop" aria-label="Glass opacity"></div>
       <div class="li"><span class="g">Blur</span><input class="rng" type="range" min="0" max="40" value="${S.blur}" id="rb" aria-label="Glass blur"></div>
@@ -1874,7 +1991,7 @@ body.mob .pwr{display:none}
     <div class="sect">Notifications</div><div class="list">
       <div class="li"><span class="g">Focus (Do Not Disturb)</span><button class="sw ${S.dnd ? "on" : ""}" data-s="dnd" aria-label="Focus"></button></div>
       <div class="li"><span class="g">Summaries<small>Short summary line above stacks</small></span><button class="sw ${S.summ ? "on" : ""}" data-s="summ" aria-label="Summaries"></button></div></div>
-    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.0 \xB7 Aurora</span></div><div class="li"><span class="g">Build</span><span class="t">27A001 (prototype)</span></div></div></div>`;
+    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.1 \xB7 Dune</span></div></div></div>`;
       root.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
         const k = b.dataset.p;
         if (S.perms[k] !== true && SYS.includes(k)) {
@@ -1935,6 +2052,13 @@ body.mob .pwr{display:none}
           draw();
         }
       };
+      const na = root.querySelector("#na");
+      if (na) na.onclick = () => {
+        try {
+          window.SimonAndroid.openNotifAccess();
+        } catch (e) {
+        }
+      };
     }
     draw();
     return { refresh: draw };
@@ -1946,8 +2070,8 @@ body.mob .pwr{display:none}
       addMsg(ms, "q", h.q);
       addMsg(ms, "a", h.a);
     });
-    else addMsg(ms, "a", "Hi, I am Simon. I can search your messages and notes, summarize what is open, and run commands. History stays on this device.");
-    root.querySelector(".sugs").innerHTML = ['Find "design review"', "Summarize this", "Set a timer for 2 minutes", "Open weather"].map((s) => `<button type="button">${s}</button>`).join("");
+    else addMsg(ms, "a", "Hi, I am Simon. I can open your apps, call or text your contacts, check your battery and storage, set timers, search your notes and look things up on the web. History stays on this device.");
+    root.querySelector(".sugs").innerHTML = suggest().map((s) => `<button type="button">${escA(s)}</button>`).join("");
     root.querySelector(".sugs").onclick = (e) => {
       const b = e.target.closest("button");
       if (b) ask(b.textContent);
@@ -2090,7 +2214,7 @@ body.mob .pwr{display:none}
     renderIsland();
     $("#assist").classList.add("on");
     if (!$("#msgs").children.length) say("a", "Hi, I am Simon. Tap the mic and speak, or type. I work offline for things on this phone and go online for questions.");
-    $("#sugs").innerHTML = ["Call Amara", "What is the battery?", "Who is Kwame Nkrumah?", "Open terminal", "Set a timer for 2 minutes"].map((s) => `<button>${s}</button>`).join("");
+    $("#sugs").innerHTML = suggest().map((s) => `<button>${escA(s)}</button>`).join("");
     if (auto === true) setTimeout(startVoice, 420);
   }
   function closeAssist() {
@@ -2137,33 +2261,60 @@ body.mob .pwr{display:none}
   function say(w, t) {
     $$(".msgs").forEach((m) => addMsg(m, w, t));
   }
+  function suggest() {
+    loadContacts();
+    const c = S.contacts[0], a = HOME.real.filter((x) => /chrome|camera|photos|gallery|youtube|whatsapp|maps/i.test(x.label))[0] || HOME.real[0];
+    return [c ? "Call " + c.name.split(" ")[0] : "Open phone", "What is the battery?", "How much storage is left?", a ? "Open " + a.label : "Open notes", "Set a timer for 2 minutes"];
+  }
+  const cleanName = (t) => t.toLowerCase().replace(/^(the|my)\s+/, "").replace(/\s+app$/, "").trim();
+  function findApp(name) {
+    const n = cleanName(name);
+    if (!n) return null;
+    const L = HOME.real, lc = (a) => a.label.toLowerCase();
+    return L.filter((a) => lc(a) === n)[0] || L.filter((a) => lc(a).indexOf(n) === 0)[0] || L.filter((a) => lc(a).indexOf(n) >= 0)[0] || null;
+  }
+  function findTool(name) {
+    const n = cleanName(name);
+    return Object.keys(APPS).filter((k) => k === n || APPS[k].n.toLowerCase() === n)[0] || null;
+  }
+  function findContact(who) {
+    loadContacts();
+    const w = who.toLowerCase().trim();
+    return S.contacts.filter((c) => c.name.toLowerCase() === w)[0] || S.contacts.filter((c) => c.name.toLowerCase().indexOf(w) >= 0)[0] || null;
+  }
+  function openSms(tel) {
+    try {
+      if (NATIVE) window.SimonAndroid.openSms(tel || "");
+      else window.open("sms:" + (tel || ""));
+    } catch (e) {
+    }
+  }
   function ask(q) {
     say("q", q);
-    const s = q.toLowerCase();
-    let r;
-    const app = Object.keys(APPS).find((k) => s.includes(k) || s.includes(APPS[k].n.toLowerCase()));
-    let m;
+    const s = q.toLowerCase().trim();
+    let r, m;
+    const D = S.dev || {};
     if (m = s.match(/^(?:call|phone|ring|dial)\s+(.+)$/)) {
-      const who = m[1].trim().replace(/[^a-z0-9+*# ]/g, "");
-      seedPeople();
-      if (NATIVE && !S.contacts.length) {
-        try {
-          S.contacts = JSON.parse(window.SimonAndroid.getContacts()).map((x) => ({ name: x.name || "", tel: x.tel || "" }));
-        } catch (e) {
-        }
-      }
-      const pool = S.contacts.map((c) => ({ n: c.name, t: c.tel })).concat(S.people.map((p) => ({ n: p.n, t: "" })));
-      const num = who.replace(/[ -]/g, "");
-      const hit = /^[+*#\d]{3,}$/.test(num) ? { n: num, t: num } : pool.find((c) => c.n.toLowerCase().includes(who));
-      if (hit && hit.t) {
-        r = "Calling " + hit.n + ".";
+      const who = m[1].trim().replace(/[^a-z0-9+*# ]/g, ""), num = who.replace(/[ -]/g, "");
+      const hit = /^[+*#\d]{3,}$/.test(num) ? { name: num, tel: num } : findContact(who);
+      if (hit && hit.tel) {
+        r = "Calling " + hit.name + ".";
         setTimeout(() => {
           closeAssist();
-          callNumber(hit.t, hit.n);
+          callNumber(hit.tel, hit.name);
         }, 900);
-      } else if (hit) {
-        r = hit.n + " has no phone number saved yet. Add one in Contacts, or say the number.";
-      } else r = "I could not find \u201C" + who + "\u201D in your contacts. Say a phone number to dial it.";
+      } else if (hit) r = hit.name + " has no phone number saved. Add one in Contacts, or say the number.";
+      else r = "I could not find \u201C" + who + "\u201D in your contacts. Say a phone number to dial it.";
+    } else if (m = s.match(/^(?:text|sms|message|send (?:a )?(?:text|message) to)\s+(.+)$/)) {
+      const who = m[1].trim().replace(/[^a-z0-9+*# ]/g, ""), num = who.replace(/[ -]/g, "");
+      const hit = /^[+\d]{3,}$/.test(num) ? { name: num, tel: num } : findContact(who);
+      if (hit && hit.tel) {
+        r = "Opening a message to " + hit.name + ".";
+        setTimeout(() => {
+          closeAssist();
+          openSms(hit.tel);
+        }, 900);
+      } else r = "I could not find \u201C" + who + "\u201D in your contacts.";
     } else if (m = s.match(/(deep|deeper|lower|low|normal|regular|higher|bright|brighter|high)\s+voice|voice.*(deeper|lower|normal|higher)/)) {
       const w = m[1] || m[2];
       const k = /deep|lower|low/.test(w) ? "deep" : /high|bright/.test(w) ? "bright" : "normal";
@@ -2171,8 +2322,14 @@ body.mob .pwr{display:none}
       r = k === "deep" ? "Okay. I will use a deeper voice." : k === "bright" ? "Okay. I will use a brighter voice." : "Okay. I will use my normal voice.";
     } else if (/battery|charge/.test(s)) {
       const b = S.batt.lvl;
-      r = b === null ? "I cannot read the battery here." : "Your battery is at " + b + " percent" + (S.batt.chg ? " and charging." : ".");
-    } else if ((m = s.match(/^(?:search|google)(?: the web)?(?: for)?\s+(.+)$/)) && !/ in (my )?(messages|notes)/.test(s)) {
+      r = b === null ? "I cannot read the battery here." : "Your battery is at " + Math.round(b) + " percent" + (S.batt.chg ? " and charging." : ".");
+    } else if (/storage|free space|disk space/.test(s)) {
+      r = D.storeFree ? "You have " + fmtB(D.storeFree) + " free of " + fmtB(D.storeTotal) + "." : "I cannot read the storage here.";
+    } else if (/which phone|what phone|what device|android version|about (this|my) (phone|device)/.test(s)) {
+      r = D.model ? "This is " + (D.name || D.model) + ", a " + D.maker + " " + D.model + " running Android " + D.android + "." : "I can only see phone details in the Android app.";
+    } else if (/how many apps/.test(s)) {
+      r = NATIVE ? "You have " + HOME.real.length + " apps on this phone." : "I can only count apps in the Android app.";
+    } else if ((m = s.match(/^(?:search|google)(?: the web)?(?: for)?\s+(.+)$/)) && !/ in (my )?notes/.test(s)) {
       const u = "https://duckduckgo.com/?q=" + encodeURIComponent(m[1]);
       r = "Searching the web for " + m[1] + ".";
       setTimeout(() => {
@@ -2180,43 +2337,60 @@ body.mob .pwr{display:none}
         if (NATIVE) window.SimonAndroid.openUrl(u);
         else window.open(u, "_blank");
       }, 900);
+    } else if (/weather|forecast|temperature outside/.test(s)) {
+      const u = "https://duckduckgo.com/?q=" + encodeURIComponent("weather");
+      r = "I do not have live weather inside Simon OS. I will search the web for it.";
+      setTimeout(() => {
+        closeAssist();
+        if (NATIVE) window.SimonAndroid.openUrl(u);
+        else window.open(u, "_blank");
+      }, 1200);
     } else if (/summar/.test(s)) {
       let txt = "";
       if (S.active === "notes" && inst.notes) {
         const ta = inst.notes.querySelector("#ta");
         txt = ta ? ta.value : "";
-      } else if (S.active === "messages" && inst.messages) {
-        txt = [...inst.messages.querySelectorAll(".bub")].map((b) => b.textContent).filter(Boolean).slice(-6).join(" ");
       }
       if (txt.trim()) {
         const w = txt.trim().split(/\s+/).length;
         const first = txt.trim().split(/[.!?\n]/)[0].slice(0, 90);
         r = `${w} words. It opens with \u201C${first}\u201D.`;
-      } else r = "Open a note or a conversation first, then ask me to summarize it.";
+      } else r = "Open a note first, then ask me to summarize it.";
     } else if (/on (my )?screen|what am i (looking|doing)/.test(s)) {
       r = S.active ? `You are in ${APPS[S.active].n}.` : "You are on the home screen.";
+    } else if (m = s.match(/^(?:open|launch|start|run|go to|show(?: me)?)\s+(.+)$/)) {
+      const name = m[1].trim(), t = findTool(name), a = t ? null : findApp(name);
+      if (t) {
+        r = "Opening " + APPS[t].n + ".";
+        setTimeout(() => {
+          closeAssist();
+          openApp(t, $("#dockAsk"));
+        }, 500);
+      } else if (a) {
+        r = "Opening " + a.label + ".";
+        setTimeout(() => {
+          closeAssist();
+          launchPkg(a.pkg);
+        }, 500);
+      } else r = "I could not find an app called \u201C" + name + "\u201D" + (NATIVE ? " on this phone." : ". Apps from your phone only show in the Android app.");
     } else if (m = s.match(/(?:find|search(?: for)?|look for)\s+["“']?(.+?)["”']?(?:\s+in\s+(?:my\s+)?\w+)?$/)) {
-      const term = m[1].trim();
-      const hits = [];
-      seedPeople();
-      S.people.forEach((p) => p.m.forEach((x) => {
-        if (!x[1].startsWith("<img") && x[1].toLowerCase().includes(term)) hits.push(`${p.n}: ${x[1]}`);
-      }));
-      ls.get("simon.notes", []).forEach((n) => {
-        if (n.t.toLowerCase().includes(term)) hits.push("Note: " + n.t.split("\n")[0]);
+      const term = m[1].trim().toLowerCase(), hits = [];
+      HOME.real.forEach((a) => {
+        if (a.label.toLowerCase().indexOf(term) >= 0) hits.push("App: " + a.label);
       });
-      r = hits.length ? `Found ${hits.length}. ` + hits.slice(0, 3).join(" \xB7 ") : `Nothing matches \u201C${term}\u201D in your messages or notes.`;
+      loadContacts();
+      S.contacts.forEach((c) => {
+        if (c.name.toLowerCase().indexOf(term) >= 0) hits.push("Contact: " + c.name);
+      });
+      ls.get("simon.notes", []).forEach((n) => {
+        if (n.t.toLowerCase().indexOf(term) >= 0) hits.push("Note: " + n.t.split("\n")[0]);
+      });
+      r = hits.length ? `Found ${hits.length}. ` + hits.slice(0, 4).join(" \xB7 ") : `Nothing matches \u201C${term}\u201D in your apps, contacts or notes.`;
     } else if (m = s.match(/timer.*?(\d+)\s*(min|sec|second|minute)/)) {
       const n = +m[1], secs = /^s/.test(m[2]) ? n : n * 60;
       S.timer = { total: secs, remain: secs, end: Date.now() + secs * 1e3, running: true };
       r = `Timer set for ${fmt(secs)}. It is running in the island.`;
       if (inst.clock && inst.clock.api.refresh) inst.clock.api.refresh();
-    } else if (/play|pause|music on/.test(s) && !/open/.test(s)) {
-      musicToggle();
-      r = S.music.playing ? `Playing ${TRACKS[S.music.i][0]}.` : "Paused.";
-    } else if (/next (song|track)|skip/.test(s)) {
-      musicNext(1);
-      r = `Now ${TRACKS[S.music.i][0]}.`;
     } else if (/dark|light/.test(s) && /mode|theme|toggle|switch/.test(s)) {
       S.dark = /dark/.test(s) && !/light/.test(s) ? true : /light/.test(s) ? false : !S.dark;
       applyTheme();
@@ -2235,24 +2409,14 @@ body.mob .pwr{display:none}
       setTimeout(lockNow, 500);
     } else if (/time|date|day/.test(s)) {
       r = (/* @__PURE__ */ new Date()).toLocaleString(void 0, { weekday: "long", hour: "2-digit", minute: "2-digit", month: "long", day: "numeric" });
-    } else if (/weather|rain|hot/.test(s) && !/open/.test(s)) {
-      r = "Accra is 29\xB0 and partly cloudy. Rain is most likely around 14:00. That is demo data.";
-    } else if (app && /open|go|launch|show|start/.test(s)) {
-      r = `Opening ${APPS[app].n}.`;
-      setTimeout(() => {
-        closeAssist();
-        openApp(app, $("#dockAsk"));
-      }, 500);
-    } else if (/deliver|order/.test(s)) {
-      r = S.delivery && S.delivery.pct < 100 ? `Your order is ${S.delivery.pct}% of the way here.` : "Your order has arrived.";
     } else if (/^(hi|hello|hey)\b/.test(s)) {
       r = "Hello. What can I do for you?";
     } else if (/^apps?$/.test(s)) {
-      r = "I can open " + Object.keys(APPS).map((k) => APPS[k].n).join(", ") + ".";
+      r = (NATIVE ? "You have " + HOME.real.length + " apps on this phone. Say open and the name. " : "") + "Built in: " + Object.keys(APPS).map((k) => APPS[k].n).join(", ") + ".";
     } else r = null;
     if (r === null) {
       if (!navigator.onLine) {
-        r = "I am offline, so I can only help with things on this phone: apps, calls, timers, notes, music and settings. Connect to the internet and ask again for web answers.";
+        r = "I am offline, so I can only help with things on this phone: apps, calls, messages, timers, notes and settings. Connect to the internet and ask again for web answers.";
       } else {
         const wait = setTimeout(() => say("a", "Looking that up\u2026"), 600);
         webAnswer(q).then((t) => {
@@ -2279,8 +2443,18 @@ body.mob .pwr{display:none}
     ls.set("simon.hist", S.hist);
   }
   $("#home").addEventListener("click", (e) => {
+    if (e.target.closest("[data-fold]")) {
+      openFold();
+      return;
+    }
+    const p = e.target.closest("[data-pkg]");
+    if (p) {
+      launchPkg(p.dataset.pkg);
+      return;
+    }
     const a = e.target.closest("[data-app]");
     if (a) {
+      closeFold();
       openApp(a.dataset.app, a);
       return;
     }
@@ -2289,7 +2463,8 @@ body.mob .pwr{display:none}
       openApp(w.dataset.open, w);
       return;
     }
-    if (e.target.closest("#askPill") || e.target.closest("#dockAsk")) openAssist(true);
+    if (e.target.closest("#dockAsk")) openAssist(true);
+    else if (e.target.closest("#fold") && !e.target.closest(".fp")) closeFold();
   });
   $("#lock").addEventListener("click", (e) => {
     if (e.target.closest("#lFlash")) {
@@ -2307,9 +2482,7 @@ body.mob .pwr{display:none}
   });
   $("#shade").addEventListener("click", (e) => {
     if (e.target.closest("#clearAll")) {
-      S.notifs = [];
-      S.expanded = {};
-      renderNotifs();
+      clearAllNotifs();
       return;
     }
     if (e.target.closest(".nc") || e.target.closest("[data-exp]")) {
@@ -2322,11 +2495,7 @@ body.mob .pwr{display:none}
   $("#banner").addEventListener("click", (e) => {
     const c = e.target.closest(".nc");
     if (!c) return;
-    const id = +c.dataset.n;
-    S.notifs = S.notifs.filter((n) => n.id !== id);
-    renderNotifs();
-    $("#banner").classList.remove("on");
-    if (APPS[c.dataset.app]) openApp(c.dataset.app, c);
+    openNotifCard(c);
   });
   $("#cc").addEventListener("click", (e) => {
     const q = e.target.closest("[data-qs]");
@@ -2365,10 +2534,6 @@ body.mob .pwr{display:none}
       else openApp(a);
       return;
     }
-    if (e.target.closest("#ccPP")) {
-      musicToggle();
-      return;
-    }
     if (e.target === $("#cc") || e.target === $("#cc .in")) closePanels();
   });
   function slider(el, key) {
@@ -2399,8 +2564,7 @@ body.mob .pwr{display:none}
     const b = e.target.closest("[data-ia]");
     if (b) {
       const k = b.dataset.ia;
-      if (k === "mus") musicToggle();
-      else if (k === "timer" && S.timer) {
+      if (k === "timer" && S.timer) {
         if (S.timer.running) S.timer.running = false;
         else {
           S.timer.end = Date.now() + S.timer.remain * 1e3;
@@ -2587,15 +2751,6 @@ body.mob .pwr{display:none}
     else if (e.key === "h" || e.key === "H") goHome();
     else if (e.key === "l" || e.key === "L") lockNow();
   });
-  function renderFW() {
-    const d = /* @__PURE__ */ new Date();
-    $("#fw").innerHTML = `<div class="fwc glass"><small>CALENDAR</small><div class="fbig">${d.toLocaleDateString(void 0, { weekday: "long" })}</div><div class="fsub">${d.toLocaleDateString(void 0, { month: "long", day: "numeric" })}</div>${[["11:30", "Design review", "Studio B"], ["14:00", "Call Amara", "Phone"], ["17:30", "Match with Kwame", "Pitch 3"]].map((e) => `<div class="fr"><span>${e[0]}</span><b>${e[1]}</b><small>${e[2]}</small></div>`).join("")}</div><div class="fwx glass"><b>Weather highlight</b>Rain is most likely around 14:00. Wind peaks at 26 km/h.</div>`;
-  }
-  function setPage(p) {
-    S.page = p;
-    $("#home").classList.toggle("p2", p === 2);
-    $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === p - 1));
-  }
   let ps = null, swp = false;
   $("#home").addEventListener("pointerdown", (e) => {
     ps = { x: e.clientX, y: e.clientY };
@@ -2605,9 +2760,9 @@ body.mob .pwr{display:none}
     if (!ps) return;
     const dx = e.clientX - ps.x, dy = e.clientY - ps.y;
     ps = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !$("#fold").classList.contains("on")) {
       swp = true;
-      setPage(dx < 0 ? 2 : 1);
+      setPage(HOME.pg + (dx < 0 ? 1 : -1));
     }
   });
   $("#home").addEventListener("click", (e) => {
@@ -2620,6 +2775,33 @@ body.mob .pwr{display:none}
     const i = [...$("#dots").children].indexOf(e.target.closest("i"));
     if (i >= 0) setPage(i + 1);
   });
+  (function() {
+    let t = null, sx = 0, sy = 0;
+    const clr = () => {
+      clearTimeout(t);
+      t = null;
+    };
+    const h = $("#home");
+    h.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest("[data-pkg]");
+      if (!b || !NATIVE) return;
+      sx = e.clientX;
+      sy = e.clientY;
+      clr();
+      t = setTimeout(() => {
+        t = null;
+        swp = true;
+        showAppInfo(b.dataset.pkg, phone);
+      }, 550);
+    });
+    h.addEventListener("pointermove", (e) => {
+      if (t && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) clr();
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((n) => h.addEventListener(n, clr));
+    h.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("[data-pkg]")) e.preventDefault();
+    });
+  })();
   $("#lTime").addEventListener("click", () => {
     S.compact = !S.compact;
     applyTheme();
@@ -2628,12 +2810,11 @@ body.mob .pwr{display:none}
     $("#tLab").textContent = e.target.value + " min";
   };
   const PERM = {
-    apps: { n: "Apps", ic: "grid", g: "linear-gradient(160deg,#8b7bff,#e0559c)", t: "Allow Simon OS to open and manage apps?", d: "Lets Simon OS launch and switch between its apps. A web page cannot see the apps installed on your phone, so only the demo apps are covered.", s: "Open the demo apps and web app links. Installed phone apps are out of reach for a web page." },
+    apps: { n: "Apps", ic: "grid", g: "linear-gradient(160deg,#8b7bff,#e0559c)", t: "Allow Simon OS to open and manage apps?", d: NATIVE ? "Lets Simon OS show the apps installed on your phone and open them for you." : "Lets Simon OS open its built-in tools. A web page cannot see the apps installed on your phone.", s: NATIVE ? "Show and open the apps on this phone." : "Open the built-in tools and web app links." },
     files: { n: "Files", ic: "folder", g: "linear-gradient(160deg,#4cc3ff,#2a6bff)", t: "Allow Simon OS to access files?", d: "You choose each file with your phone\u2019s file picker. Nothing is uploaded anywhere.", s: "Add and view files that you choose." },
     photos: { n: "Photos", ic: "photo", g: "linear-gradient(160deg,#ffcf5a,#ff5f8f)", t: "Allow Simon OS to access photos?", d: "You choose each photo from your phone\u2019s library or take a new one. Nothing is uploaded anywhere.", s: "Add and view photos that you choose." },
     camera: { n: "Camera", ic: "cam", g: "linear-gradient(160deg,#8a8d99,#34363f)", t: "Allow Simon OS to use the camera?", d: "Used by the Camera app. Your browser may ask again before it turns the camera on.", s: "Use your phone camera in the Camera app." },
     contacts: { n: "Contacts", ic: "user", g: "linear-gradient(160deg,#9aa0b5,#5a6078)", t: "Allow Simon OS to access contacts?", d: "Your phone shows its own contact picker and only shares the contacts you choose.", s: "Share contacts that you choose." },
-    location: { n: "Location", ic: "pin", g: "linear-gradient(160deg,#4be3a0,#1a9d6a)", t: "Allow Simon OS to use your location?", d: "Used to label the weather with where you are. Your phone asks before sharing it.", s: "Show your location in Weather." },
     phone: { n: "Phone calls", ic: "phone", g: "linear-gradient(160deg,#3fe07a,#12a850)", t: "Allow Simon OS to make phone calls?", d: "Your phone asks before Simon OS can place a call. Calls use your SIM and your phone\u2019s own call screen.", s: "Call from the Phone app and by voice." },
     notifications: { n: "Notifications", ic: "bell", g: "linear-gradient(160deg,#ff8a5c,#e0415c)", t: "Allow Simon OS to send notifications?", d: "Your phone asks before allowing alerts from this page.", s: "Send alerts to your phone." }
   };
@@ -2645,9 +2826,9 @@ body.mob .pwr{display:none}
       if (inst[k] && inst[k].api.refresh) inst[k].api.refresh();
     });
   }
-  const SYS = ["camera", "location", "notifications", "contacts", "phone"];
+  const SYS = ["camera", "notifications", "contacts", "phone"];
   const NOTE = { granted: "Allowed by your phone.", denied: "Not granted. Your phone or this viewer declined it.", blocked: "Blocked by this viewer. Open the page directly to be asked.", unavailable: "Not supported by this browser." };
-  const NOTE2 = { apps: "Allowed for the demo apps.", files: "Your phone asks each time you pick a file.", photos: "Your phone asks each time you pick a photo." };
+  const NOTE2 = { apps: "Allowed.", files: "Your phone asks each time you pick a file.", photos: "Your phone asks each time you pick a photo." };
   function policyBlocks(f) {
     try {
       const p = document.permissionsPolicy || document.featurePolicy;
@@ -2673,6 +2854,19 @@ body.mob .pwr{display:none}
   }
   window.__simonBack = () => {
     if (S.locked) return "exit";
+    const tp = phone.querySelector(".callov[data-top]");
+    if (tp) {
+      tp.remove();
+      return "handled";
+    }
+    if ($("#fold").classList.contains("on")) {
+      closeFold();
+      return "handled";
+    }
+    if (!S.active && HOME.pg > 1) {
+      setPage(1);
+      return "handled";
+    }
     if (S.active) {
       goHome();
       return "handled";
@@ -2831,6 +3025,7 @@ body.mob .pwr{display:none}
   function initPerms() {
     const p = ls.get("simon.perms", null);
     if (p) S.perms = Object.assign(S.perms, p);
+    delete S.perms.location;
     if (Object.values(S.perms).some((v) => v === null)) showSetup();
   }
   const fsz = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
@@ -2940,18 +3135,35 @@ body.mob .pwr{display:none}
     const api = {};
     function draw() {
       if (S.perms.contacts !== true) {
-        root.innerHTML = `<div class="body">${hdr("Contacts")}<div class="insight"><b>Contacts access is off</b>Allow access to share contacts from your phone. Your phone shows its own picker and only shares the ones you choose.</div><div class="row2"><button class="btn p" id="ca2">Allow Contacts</button></div></div>`;
+        root.innerHTML = `<div class="body">${hdr("Contacts")}<div class="insight"><b>Contacts access is off</b>Allow access to see the contacts on your phone.</div><div class="row2"><button class="btn p" id="ca2">Allow Contacts</button></div></div>`;
         root.querySelector("#ca2").onclick = () => askPerm("contacts").then((ok) => {
           if (ok) draw();
         });
         return;
       }
-      const sup = "contacts" in navigator && navigator.contacts && navigator.contacts.select;
-      root.innerHTML = `<div class="body">${hdr("Contacts", sup ? `<button class="rnd" id="cc2" aria-label="Choose contacts">${ic("plus")}</button>` : "")}${S.contacts.length ? `<div class="list">${S.contacts.map((c) => `<div class="li"><span class="av" style="background:#6366f1">${escA((c.name || "?")[0])}</span><span class="g"><b>${escA(c.name)}</b><small>${escA(c.tel)}</small></span></div>`).join("")}</div>` : `<div class="insight"><b>${sup ? "No contacts shared yet" : "Contact picker not supported"}</b>${sup ? "Tap + to choose contacts. Your phone shows its own picker." : "This browser cannot open your phone\u2019s contact picker. It works in Chrome on Android."}</div>`}</div>`;
+      loadContacts();
+      const sup = !NATIVE && "contacts" in navigator && navigator.contacts && navigator.contacts.select;
+      const rows = S.contacts.map((c, i) => `<div class="li" data-q="${escA((c.name + " " + c.tel).toLowerCase())}"><span class="av" style="background:#6366f1">${escA((c.name || "?")[0])}</span><span class="g"><b>${escA(c.name)}</b><small>${escA(c.tel)}</small></span><span style="display:flex;gap:8px"><button class="rnd" data-call="${i}" aria-label="Call ${escA(c.name)}">${ic("phone")}</button><button class="rnd" data-sms="${i}" aria-label="Message ${escA(c.name)}">${ic("msg")}</button></span></div>`).join("");
+      root.innerHTML = `<div class="body">${hdr("Contacts", sup ? `<button class="rnd" id="cc2" aria-label="Choose contacts">${ic("plus")}</button>` : "")}${S.contacts.length ? `<div style="padding:0 16px 6px"><input id="cq" placeholder="Search ${S.contacts.length} contacts" autocomplete="off" style="width:100%;padding:10px 14px;border-radius:14px;background:var(--row);color:var(--txt)"></div><div class="list">${rows}</div>` : `<div class="insight"><b>${NATIVE ? "No contacts found" : sup ? "No contacts shared yet" : "Contact picker not supported"}</b>${NATIVE ? "Your phone has no saved contacts with phone numbers." : sup ? "Tap + to choose contacts. Your phone shows its own picker." : "This browser cannot open your phone\u2019s contact picker. It works in Chrome on Android."}</div>`}</div>`;
       const b = root.querySelector("#cc2");
       if (b) b.onclick = () => sysRequest("contacts").then((r) => {
         finishPerm("contacts", r);
         draw();
+      });
+      const cq = root.querySelector("#cq");
+      if (cq) cq.oninput = () => {
+        const q = cq.value.trim().toLowerCase();
+        root.querySelectorAll("[data-q]").forEach((x) => {
+          x.hidden = !!q && x.dataset.q.indexOf(q) < 0;
+        });
+      };
+      root.querySelectorAll("[data-call]").forEach((x) => x.onclick = () => {
+        const c = S.contacts[+x.dataset.call];
+        if (c && c.tel) callNumber(c.tel, c.name);
+      });
+      root.querySelectorAll("[data-sms]").forEach((x) => x.onclick = () => {
+        const c = S.contacts[+x.dataset.sms];
+        if (c && c.tel) openSms(c.tel);
       });
     }
     api.refresh = draw;
@@ -2959,13 +3171,7 @@ body.mob .pwr{display:none}
     return api;
   };
   BUILD.webapps = function(root) {
-    const real = NATIVE ? (() => {
-      try {
-        return JSON.parse(window.SimonAndroid.listApps());
-      } catch (e) {
-        return [];
-      }
-    })() : [];
+    const real = NATIVE ? HOME.real : [];
     root.innerHTML = `<div class="body">${hdr("All Apps")}${real.length ? `<div style="padding:0 16px 6px"><input id="aq" placeholder="Search ${real.length} apps" autocomplete="off" style="width:100%;padding:10px 14px;border-radius:14px;background:var(--row);color:var(--txt)"></div><div class="sect" style="padding:4px 20px">Installed on this phone \xB7 hold an app for details</div><div class="pa" id="pa">${real.map((a) => `<button data-pkg="${escA(a.pkg)}"><div class="ph0" data-ic="${escA(a.pkg)}"></div><span>${escA(a.label)}</span></button>`).join("")}</div><div class="sect" style="padding:10px 20px 0">Web versions</div>` : ""}<div class="insight"><b>Real apps, web versions</b>A web page cannot open apps installed on your phone. These links open each service\u2019s web version in a new tab.</div><div class="list">${WEB.map((w) => `<a class="li" href="${w[1]}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><span class="av" style="background:${w[2]};border-radius:12px">${w[0][0]}</span><span class="g"><b>${w[0]}</b><small>${w[1].replace("https://", "")}</small></span></a>`).join("")}</div></div>`;
     const aq = root.querySelector("#aq");
     if (aq) aq.oninput = () => {
@@ -2974,33 +3180,7 @@ body.mob .pwr{display:none}
         b.hidden = q && !b.textContent.toLowerCase().includes(q);
       });
     };
-    function showInfo(pkg) {
-      let j = {};
-      try {
-        j = JSON.parse(window.SimonAndroid.appInfo(pkg));
-      } catch (e) {
-      }
-      const d = (t) => t ? new Date(t).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "Unknown";
-      const ov = document.createElement("div");
-      ov.className = "callov";
-      ov.style.background = "#0c0e16";
-      ov.innerHTML = `<div class="av2" id="ai" style="border-radius:22px"></div><b style="font-size:22px">${escA(j.label || pkg)}</b><dl style="margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;text-align:left;max-width:300px"><dt style="opacity:.6">Package</dt><dd style="margin:0;word-break:break-all">${escA(pkg)}</dd><dt style="opacity:.6">Version</dt><dd style="margin:0">${escA(j.version || "Unknown")}</dd><dt style="opacity:.6">Size</dt><dd style="margin:0">${j.size ? fsz(j.size) : "Unknown"}</dd><dt style="opacity:.6">Installed</dt><dd style="margin:0">${d(j.installed)}</dd><dt style="opacity:.6">Updated</dt><dd style="margin:0">${d(j.updated)}</dd></dl><div style="display:flex;gap:10px"><button class="bt abt-b" id="ao" style="padding:10px 18px;border-radius:14px;background:var(--acc);color:var(--accfg)">Open</button><button id="as" style="padding:10px 18px;border-radius:14px;background:var(--row);color:var(--txt)">App settings</button><button id="ax" style="padding:10px 18px;border-radius:14px;background:var(--row);color:var(--txt)">Close</button></div>`;
-      root.appendChild(ov);
-      try {
-        const u = window.SimonAndroid.appIcon(pkg);
-        if (u) {
-          const im = new Image();
-          im.src = u;
-          im.width = 96;
-          im.height = 96;
-          ov.querySelector("#ai").replaceChildren(im);
-        }
-      } catch (e) {
-      }
-      ov.querySelector("#ao").onclick = () => window.SimonAndroid.launchApp(pkg);
-      ov.querySelector("#as").onclick = () => window.SimonAndroid.openAppSettings(pkg);
-      ov.querySelector("#ax").onclick = () => ov.remove();
-    }
+    const showInfo = (pkg) => showAppInfo(pkg, root);
     root.querySelectorAll("[data-pkg]").forEach((b) => {
       let t = null, held = false;
       const start = () => {
@@ -3051,6 +3231,17 @@ body.mob .pwr{display:none}
       } catch (e) {
       }
     }, 9e3);
+  }
+  if (NATIVE) {
+    setTimeout(() => {
+      try {
+        if (!window.SimonAndroid.hasNotifAccess() && !ls.get("simon.notifAsked", false)) {
+          ls.set("simon.notifAsked", true);
+          notify({ app: "settings", title: "Show your phone\u2019s notifications here", body: "Tap to open Settings, then allow Phone notifications." });
+        }
+      } catch (e) {
+      }
+    }, 16e3);
   }
   window.__simonBatt = (l, c) => {
     S.batt = { lvl: Math.round(l), chg: !!c };
@@ -3152,6 +3343,7 @@ body.mob .pwr{display:none}
       slot.style.height = "0";
       LAYOUT = { left, top, s: s2, pw };
       applyIsland();
+      homeRefit();
       return;
     }
     phone.classList.remove("fullp");
@@ -3169,6 +3361,7 @@ body.mob .pwr{display:none}
     $("#pwr").style.right = "-2px";
     $("#pwr").style.top = 11 + 190 * s + "px";
     $("#pwr").style.height = 84 * s + "px";
+    homeRefit();
   }
   addEventListener("resize", fit);
   document.addEventListener("fullscreenchange", fit);
@@ -3189,28 +3382,20 @@ body.mob .pwr{display:none}
   applyTheme();
   renderNotifs();
   S.notifs = [];
-  const t0 = Date.now();
-  S.notifs.push({ id: nid++, t: t0 - 6e5, app: "calendar", title: "Design review at 11:30", body: "Studio B \xB7 Bring the icon set" });
-  S.notifs.push({ id: nid++, t: t0 - 24e4, app: "messages", title: "Amara Osei", body: "Are we still on for the design review?" });
-  S.notifs.push({ id: nid++, t: t0 - 12e4, app: "messages", title: "Kwame Boateng", body: "Match tonight? I booked the pitch." });
-  const dn = { id: nid++, t: t0 - 6e4, app: "errands", appName: "Errands", icon: "moped", title: "Your order is on the way", body: "Courier is 9 min away", prog: { pct: 30 } };
-  S.notifs.unshift(dn);
-  S.delivery = { pct: 30, nid: dn.id };
-  renderNotifs();
   renderIcons();
   renderIsland();
-  seedPeople();
   S.hist = ls.get("simon.hist", []);
-  renderFW();
   initPerms();
+  if (NATIVE) {
+    loadReal();
+    loadDefaults();
+    loadContacts();
+    loadDevice();
+    pullNotifs();
+  }
   fit();
   tick();
   setInterval(tick, 1e3);
-  setInterval(deliveryTick, 4e3);
-  setTimeout(() => {
-    if (!S.locked) return;
-    notify({ app: "messages", title: "Studio Crew", body: "Build 27 is out. Nothing is on fire." });
-  }, 9e3);
 })();
 </script>
 </body></html>

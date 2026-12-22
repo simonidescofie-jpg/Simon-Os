@@ -2,6 +2,7 @@ package com.simon.os;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
@@ -18,18 +19,28 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.app.Notification;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.Environment;
+import android.os.StatFs;
+import android.os.SystemClock;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.provider.MediaStore;
+import android.provider.Telephony;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.telephony.TelephonyManager;
+import android.util.DisplayMetrics;
 import android.util.Base64;
 import android.util.SparseArray;
 import android.view.DisplayCutout;
@@ -62,12 +73,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
 /** Hosts Simon OS in a WebView and asks Android itself for each permission. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.simon.local";
     private static final String CHANNEL = "simon";
+    static MainActivity inst;
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private final SparseArray<Result> pending = new SparseArray<Result>();
@@ -85,6 +98,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        inst = this;
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -220,6 +234,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         pushBattery(registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+        js("window.__simonResume&&window.__simonResume()");
+    }
+
+    /** Called by the notification listener when the phone's notifications change. */
+    static void notifsChanged() {
+        MainActivity a = inst;
+        if (a == null || a.web == null) return;
+        a.js("window.__simonNotifs&&window.__simonNotifs(" + SimonNotifService.snapshot() + ")");
     }
 
     @Override
@@ -237,6 +259,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (inst == this) inst = null;
         if (recognizer != null) { recognizer.destroy(); recognizer = null; }
         if (tts != null) { tts.stop(); tts.shutdown(); }
     }
@@ -426,6 +449,148 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String appIconPx(String pkg, int px) {
+            try {
+                if (px < 48) px = 48;
+                if (px > 192) px = 192;
+                PackageManager pm = getPackageManager();
+                Intent li = pm.getLaunchIntentForPackage(pkg);
+                Drawable d = li != null ? pm.getActivityIcon(li) : pm.getApplicationIcon(pkg);
+                Bitmap bm = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+                Canvas c = new Canvas(bm);
+                d.setBounds(0, 0, px, px);
+                d.draw(c);
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.PNG, 100, o);
+                bm.recycle();
+                return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+
+        /** The phone's own default app for messages, browser or camera, if it has one. */
+        @JavascriptInterface
+        public String defaultApp(String kind) {
+            try {
+                PackageManager pm = getPackageManager();
+                String pkg = null;
+                if ("sms".equals(kind)) {
+                    pkg = Telephony.Sms.getDefaultSmsPackage(MainActivity.this);
+                } else {
+                    Intent i;
+                    if ("browser".equals(kind)) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.example.com"));
+                    else if ("camera".equals(kind)) i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                    else return "{}";
+                    ResolveInfo ri = pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+                    if (ri != null && ri.activityInfo != null) pkg = ri.activityInfo.packageName;
+                }
+                if (pkg == null || pkg.equals("android") || pkg.equals(getPackageName())) return "{}";
+                if (pm.getLaunchIntentForPackage(pkg) == null) return "{}";
+                String label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+                return new JSONObject().put("pkg", pkg).put("label", label).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        /** Details about this phone, read from Android itself. */
+        @JavascriptInterface
+        public String getDeviceInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                String name = null;
+                try { name = Settings.Global.getString(getContentResolver(), "device_name"); } catch (Exception ignored) { }
+                if (name == null || name.length() == 0) name = Build.MODEL;
+                o.put("name", name).put("maker", Build.MANUFACTURER).put("model", Build.MODEL)
+                        .put("android", Build.VERSION.RELEASE).put("sdk", Build.VERSION.SDK_INT)
+                        .put("patch", Build.VERSION.SECURITY_PATCH == null ? "" : Build.VERSION.SECURITY_PATCH)
+                        .put("abi", Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "")
+                        .put("cores", Runtime.getRuntime().availableProcessors())
+                        .put("uptime", SystemClock.elapsedRealtime());
+                try {
+                    StatFs sf = new StatFs(Environment.getDataDirectory().getPath());
+                    o.put("storeTotal", sf.getTotalBytes()).put("storeFree", sf.getAvailableBytes());
+                } catch (Exception ignored) { }
+                try {
+                    ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                    ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                    am.getMemoryInfo(mi);
+                    o.put("ramTotal", mi.totalMem).put("ramFree", mi.availMem);
+                } catch (Exception ignored) { }
+                DisplayMetrics dm = getResources().getDisplayMetrics();
+                o.put("w", dm.widthPixels).put("h", dm.heightPixels).put("dpi", dm.densityDpi);
+                String net = "Offline";
+                try {
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                    Network n = cm == null ? null : cm.getActiveNetwork();
+                    NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+                    if (nc != null) {
+                        net = nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
+                                : nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "Mobile data"
+                                : nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? "Ethernet" : "Connected";
+                    }
+                } catch (Exception ignored) { }
+                o.put("net", net);
+                try {
+                    TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+                    if (tm != null) o.put("carrier", tm.getNetworkOperatorName());
+                } catch (Exception ignored) { }
+                Intent bi = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bi != null) o.put("temp", bi.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void openSms(final String number) {
+            final String n = number == null ? "" : number.replaceAll("[^0-9+]", "");
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + n))); } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void uninstallApp(final String pkg) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))); } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        // ---- the phone's own notifications (needs the person to allow it in Android's settings) ----
+        @JavascriptInterface
+        public boolean hasNotifAccess() {
+            String e = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+            return e != null && e.contains(getPackageName());
+        }
+
+        @JavascriptInterface
+        public void openNotifAccess() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getNotifications() { return SimonNotifService.snapshot(); }
+
+        @JavascriptInterface
+        public void dismissNotif(final String key) { SimonNotifService.dismiss(key); }
+
+        @JavascriptInterface
+        public void openNotif(final String key, final String pkg) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    if (SimonNotifService.open(key)) return;
+                    Intent li = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (li != null) startActivity(li);
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void launchApp(final String pkg) {
             runOnUiThread(new Runnable() {
                 public void run() {
@@ -440,12 +605,17 @@ public class MainActivity extends Activity {
             JSONArray out = new JSONArray();
             if (!has(Manifest.permission.READ_CONTACTS)) return out.toString();
             Cursor c = null;
+            HashSet<String> seen = new HashSet<String>();
             try {
                 c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                         new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER},
                         null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC");
-                while (c != null && c.moveToNext() && out.length() < 100) {
-                    out.put(new JSONObject().put("name", c.getString(0)).put("tel", c.getString(1)));
+                while (c != null && c.moveToNext() && out.length() < 3000) {
+                    String nm = c.getString(0), tel = c.getString(1);
+                    if (tel == null) continue;
+                    String k = (nm == null ? "" : nm) + "|" + tel.replaceAll("[^0-9+]", "");
+                    if (!seen.add(k)) continue;
+                    out.put(new JSONObject().put("name", nm).put("tel", tel));
                 }
             } catch (Exception ignored) {
             } finally { if (c != null) c.close(); }
@@ -499,9 +669,12 @@ public class MainActivity extends Activity {
         public String appInfo(String pkg) {
             try {
                 PackageManager pm = getPackageManager();
-                PackageInfo pi = pm.getPackageInfo(pkg, 0);
+                PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS);
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
                 return new JSONObject().put("label", String.valueOf(pm.getApplicationLabel(ai)))
+                        .put("perms", pi.requestedPermissions == null ? 0 : pi.requestedPermissions.length)
+                        .put("target", ai.targetSdkVersion)
+                        .put("system", (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0)
                         .put("version", pi.versionName == null ? "" : pi.versionName)
                         .put("installed", pi.firstInstallTime).put("updated", pi.lastUpdateTime)
                         .put("size", new File(ai.sourceDir).length()).toString();
