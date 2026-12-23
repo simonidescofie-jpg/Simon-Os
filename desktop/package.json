@@ -1,6 +1,6 @@
 {
   "name": "simon-os-desktop",
-  "version": "27.2.0",
+  "version": "27.3.0",
   "description": "Simon OS for Windows",
   "main": "main.js",
   "author": "Simon",

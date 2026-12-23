@@ -6,8 +6,8 @@ android {
         applicationId 'com.simon.os'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '27.2'
+        versionCode 4
+        versionName '27.3'
     }
     buildTypes {
         release {

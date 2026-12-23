@@ -1,13 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
-.term{height:100%;background:#101018;color:#efe6d4;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:62px 14px 30px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.term{height:100%;background:#101018;color:#efe6d4;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:62px 14px 56px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .term .pr{color:#94d1bf}.term .er{color:#e28f7a}.term input{background:none;border:0;outline:0;color:inherit;font:inherit;width:60%;caret-color:#e5a468}
-.sk{height:100%;display:flex;flex-direction:column;padding-top:58px;padding-bottom:40px}
+.sk{height:100%;display:flex;flex-direction:column;padding-top:58px;padding-bottom:56px}
 .sk .tb{padding:8px 14px;display:flex;flex-direction:column;gap:10px}
 .sk .swb{display:flex;gap:8px;flex-wrap:wrap}.sk .swb .sc{width:26px;height:26px;border-radius:50%;border:2px solid transparent;display:block;position:static}.sk .swb .sc.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--acc)}
 .sk .tr{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:13px}.sk .tr input{flex:1;min-width:60px}
 .sk .tr button{padding:7px 12px;border-radius:12px;background:var(--row);color:var(--txt);font-size:13px}
 .sk canvas{flex:1;width:100%;min-height:0;background:#fdf8f1;touch-action:none;display:block}
-.abt{height:100%;display:flex;flex-direction:column;align-items:center;padding:78px 22px 40px;gap:8px;color:var(--txt);text-align:center}
+.abt{height:100%;display:flex;flex-direction:column;align-items:center;padding:78px 22px 56px;gap:8px;color:var(--txt);text-align:center;overflow:auto}
 .abt .lg{width:92px;height:92px;border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}.abt .lg svg{display:block}
 .abt h1{font:700 34px Georgia,serif;margin:8px 0 0}.abt .v{color:var(--txt2)}
 .abt dl{align-self:stretch;margin:14px 0 6px;background:var(--row);border-radius:20px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;text-align:left;font-size:14px}
@@ -128,9 +128,14 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .mini-bar b{display:block;height:100%;background:var(--acc);border-radius:2px}
 
 /* gesture bar */
-.gbar{position:absolute;bottom:0;left:0;right:0;height:34px;z-index:70;display:flex;justify-content:center;align-items:flex-end;padding-bottom:8px;cursor:pointer}
-.gbar i{width:136px;height:5px;border-radius:3px;background:var(--wtxt);opacity:.85;transition:transform .2s}
-.phone.inapp .gbar i{background:var(--txt)}
+.gbar{position:absolute;bottom:0;left:0;right:0;height:48px;z-index:70;display:flex;justify-content:center;align-items:stretch;cursor:pointer;background:rgba(10,10,18,.78);touch-action:none}
+.gbar button{flex:1;max-width:130px;display:grid;place-items:center;color:#fff;border-radius:16px}
+.gbar button:active{background:rgba(255,255,255,.18)}
+.gbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.gbar i{display:none}
+.phone.locked .gbar{background:none;align-items:flex-end;padding-bottom:8px}
+.phone.locked .gbar button{display:none}
+.phone.locked .gbar i{display:block;width:136px;height:5px;border-radius:3px;background:#fff;opacity:.85;transition:transform .2s}
 .gbar:active i{transform:scaleX(1.12)}
 
 /* home */
@@ -152,13 +157,13 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .phone[data-icons="dark"] .tile{background:#15161c!important;color:var(--ic)}
 .phone[data-icons="tinted"] .tile{background:color-mix(in srgb,var(--acc) 28%,#14151b)!important;color:var(--acc)}
 .phone[data-icons="clear"] .tile{background:rgba(255,255,255,.14)!important;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid rgba(255,255,255,.35);color:#fff}
-.dock{position:absolute;left:16px;right:16px;bottom:30px;height:90px;border-radius:36px;display:flex;justify-content:space-around;align-items:center;padding:0 8px;z-index:3}
+.dock{position:absolute;left:16px;right:16px;bottom:54px;height:90px;border-radius:36px;display:flex;justify-content:space-around;align-items:center;padding:0 8px;z-index:3}
 .dock .app-i{font-size:0;gap:0}
 .pillsearch{margin:10px auto 0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:var(--wtxt);width:max-content;cursor:pointer}
 .pillsearch .ico{width:15px;height:15px;color:var(--acc)}
 
 /* home pages: the phone's own apps */
-.pager{flex:1;min-height:0;margin-bottom:146px;overflow:hidden;position:relative}
+.pager{flex:1;min-height:0;margin-bottom:170px;overflow:hidden;position:relative}
 .track{display:flex;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .pg{flex:0 0 100%;width:100%;min-width:0;display:flex;flex-direction:column}
 .app-i{min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -256,7 +261,7 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .app.out{display:block;animation:appout .35s cubic-bezier(.5,0,.8,.4) both}
 @keyframes appin{from{transform:scale(.18);opacity:0;border-radius:40px}to{transform:none;opacity:1;border-radius:0}}
 @keyframes appout{to{transform:scale(.18);opacity:0;border-radius:40px}}
-.app .body{position:absolute;inset:0;padding:58px 0 40px;overflow:auto;scrollbar-width:none}
+.app .body{position:absolute;inset:0;padding:58px 0 56px;overflow:auto;scrollbar-width:none}
 .app .body::-webkit-scrollbar{display:none}
 .ah{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 10px}
 .ah h2{font-family:var(--f-disp);font-size:32px;margin:0;font-weight:700;letter-spacing:-.025em}
@@ -292,14 +297,14 @@ kbd{font-family:var(--f-ui);font-size:11px;border:1px solid var(--line);border-b
 .bub.them{background:var(--row);border-bottom-left-radius:6px}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .chat{display:flex;flex-direction:column;padding:0 16px}
-.composer{position:absolute;left:12px;right:12px;bottom:42px;display:flex;gap:8px;align-items:center}
+.composer{position:absolute;left:12px;right:12px;bottom:56px;display:flex;gap:8px;align-items:center}
 .composer input{flex:1;height:44px;border-radius:22px;border:1px solid var(--rowline);background:var(--row);color:var(--txt);padding:0 16px;font:inherit;font-size:15px;outline:none}
 .composer input:focus,.ask input:focus{border-color:var(--acc)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;flex:none}
 /* notes */
 textarea.ed{width:calc(100% - 32px);margin:0 16px;height:560px;background:transparent;border:0;color:var(--txt);font:inherit;font-size:17px;line-height:1.5;resize:none;outline:none}
 /* calc */
-.calc{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 46px}
+.calc{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 62px}
 .calc .disp{text-align:right;padding:0 10px 14px}
 .calc .disp small{display:block;color:var(--txt2);font-size:16px;height:22px}
 .calc .disp div{font-family:var(--f-disp);font-size:78px;font-weight:300;letter-spacing:-.04em;line-height:1;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -414,7 +419,7 @@ textarea.ed{width:calc(100% - 32px);margin:0 16px;height:560px;background:transp
 .lk .time{cursor:pointer}
 #home .home-in{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
 #home.p2 .home-in{transform:translateX(-40%);opacity:0;pointer-events:none}
-.fw{position:absolute;inset:0;padding:70px 18px 150px;transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;color:var(--wtxt);display:flex;flex-direction:column;gap:12px}
+.fw{position:absolute;inset:0;padding:70px 18px 174px;transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;color:var(--wtxt);display:flex;flex-direction:column;gap:12px}
 #home.p2 .fw{transform:none;pointer-events:auto}
 .fwc{flex:1;border-radius:36px;padding:22px;display:flex;flex-direction:column}
 .fwc small{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--wtxt2)}
@@ -423,7 +428,7 @@ textarea.ed{width:calc(100% - 32px);margin:0 16px;height:560px;background:transp
 .fr{display:grid;grid-template-columns:56px 1fr;column-gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,.18)}
 .fr span{font-weight:700;font-variant-numeric:tabular-nums}.fr small{grid-column:2;letter-spacing:0;font-weight:500;font-size:12.5px}
 .fwx{border-radius:26px;padding:14px 16px;font-size:13px;line-height:1.4;color:var(--wtxt)}.fwx b{display:block;margin-bottom:2px}
-.dots{position:absolute;bottom:128px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4}
+.dots{position:absolute;bottom:152px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--wtxt);opacity:.4;cursor:pointer}.dots i.on{opacity:1}
 .tsl{display:flex;flex-direction:column;gap:12px;align-items:center;padding:16px;border-radius:26px;color:#fff;margin-bottom:10px}
 .tsl b{font-family:var(--f-disp);font-size:34px;font-weight:600}
@@ -484,7 +489,7 @@ body.mob .pwr{display:none}
 
 <div class="stage">
   <div class="slot" id="slot">
-    <div class="phone" id="phone" data-os="dark" data-icons="default">
+    <div class="phone locked" id="phone" data-os="dark" data-icons="default">
       <div class="layer wall"><i></i><i></i><i></i></div>
 
       <div class="layer" id="home"><div class="home-in">
@@ -539,11 +544,11 @@ body.mob .pwr{display:none}
       <div class="status"><span id="sTime">9:41</span><span class="r" id="sIcons"></span></div>
       <div class="topzone l" id="zl"></div><div class="topzone r" id="zr"></div>
       <div class="island" id="island"></div>
-      <div class="gbar" id="gbar"><i></i></div>
+      <div class="gbar" id="gbar"><button data-nav="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-nav="home" aria-label="Home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button><button data-nav="recents" aria-label="Recent apps"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button><i></i></div>
       <div class="layer dim" id="dim"></div><div class="layer flash" id="flash"></div>
     </div>
     <button class="pwr" id="pwr" aria-label="Side button: lock or wake"></button>
-    <div class="hint">Swipe up on the bar for Home · hold for Recents · pull the top edge down</div>
+    <div class="hint">Back, Home and Recents buttons sit at the bottom · pull the top edge down</div>
   </div>
 
   <aside class="info">
@@ -779,7 +784,7 @@ body.mob .pwr{display:none}
   function homeMetrics() {
     const pw = phone.clientWidth || 390, ph = phone.clientHeight || 844;
     const cols = Math.max(4, Math.min(8, Math.floor((pw - 44 + 8) / 84)));
-    const H = ph - 70 - 146;
+    const H = ph - 70 - 170;
     return { cols, r1: Math.max(1, Math.floor((H - 150 + 8) / 92)), r2: Math.max(2, Math.floor((H + 8) / 92)) };
   }
   const homeSig = (m) => m.cols + "|" + m.r1 + "|" + m.r2 + "|" + HOME.real.length;
@@ -1138,6 +1143,7 @@ body.mob .pwr{display:none}
   function unlock(quick) {
     if (!S.locked) return;
     S.locked = false;
+    phone.classList.remove("locked");
     $("#lock").classList.add("gone");
     if (!S.active) phone.classList.remove("inapp");
   }
@@ -1146,6 +1152,7 @@ body.mob .pwr{display:none}
     closeSwitcher();
     closeAssist();
     S.locked = true;
+    phone.classList.add("locked");
     $("#lock").classList.remove("gone");
     phone.classList.remove("inapp");
   }
@@ -1327,7 +1334,7 @@ body.mob .pwr{display:none}
   const hdr = (title, right = "") => `<div class="ah"><h2>${title}</h2>${right}</div>`;
   const BUILD = {};
   BUILD.notes = function(root) {
-    let notes = ls.get("simon.notes", [{ id: 1, t: "Welcome to Simon OS\nSwipe up on the bar to go home. Hold to see recent apps." }, { id: 2, t: "Groceries\nPlantain, tomatoes, groundnuts, ginger" }]), cur = null;
+    let notes = ls.get("simon.notes", [{ id: 1, t: "Welcome to Simon OS\nUse the buttons at the bottom for Back, Home and Recent apps." }, { id: 2, t: "Groceries\nPlantain, tomatoes, groundnuts, ginger" }]), cur = null;
     const save = () => ls.set("simon.notes", notes);
     function list() {
       cur = null;
@@ -1932,7 +1939,7 @@ body.mob .pwr{display:none}
     <div class="sect">Notifications</div><div class="list">
       <div class="li"><span class="g">Focus (Do Not Disturb)</span><button class="sw ${S.dnd ? "on" : ""}" data-s="dnd" aria-label="Focus"></button></div>
       <div class="li"><span class="g">Summaries<small>Short summary line above stacks</small></span><button class="sw ${S.summ ? "on" : ""}" data-s="summ" aria-label="Summaries"></button></div></div>
-    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.2 \xB7 Dune</span></div></div></div>`;
+    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.3 \xB7 Dune</span></div></div></div>`;
       root.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
         const k = b.dataset.p;
         if (S.perms[k] !== true && SYS.includes(k)) {
@@ -2573,8 +2580,27 @@ body.mob .pwr{display:none}
   });
   const gb = $("#gbar");
   let g = null;
+  function navPress(k) {
+    if (S.locked) return;
+    if (k === "back") {
+      window.__simonBack();
+      return;
+    }
+    if (k === "home") {
+      goHome();
+      setPage(1);
+      return;
+    }
+    if ($("#switcher").classList.contains("on")) closeSwitcher();
+    else openSwitcher();
+  }
+  gb.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-nav]");
+    if (b && e.detail === 0) navPress(b.dataset.nav);
+  });
   gb.addEventListener("pointerdown", (e) => {
-    g = { y: e.clientY, t: performance.now(), dy: 0 };
+    const b = e.target.closest("[data-nav]");
+    g = { y: e.clientY, t: performance.now(), dy: 0, k: b && b.dataset.nav };
     gb.setPointerCapture(e.pointerId);
   });
   gb.addEventListener("pointermove", (e) => {
@@ -2591,7 +2617,7 @@ body.mob .pwr{display:none}
   });
   gb.addEventListener("pointerup", () => {
     if (!g) return;
-    const dy = g.dy, dur = performance.now() - g.t;
+    const dy = g.dy, dur = performance.now() - g.t, key = g.k;
     g = null;
     const lk = $("#lock");
     lk.style.transform = "";
@@ -2602,6 +2628,10 @@ body.mob .pwr{display:none}
     }
     if (S.locked) {
       if (dy > 30 || dy < 6) unlock();
+      return;
+    }
+    if (key && Math.abs(dy) < 20) {
+      navPress(key);
       return;
     }
     if (anyPanel()) {
@@ -2622,12 +2652,7 @@ body.mob .pwr{display:none}
         if (S.active && inst[S.active]) inst[S.active].style.transform = "";
         openSwitcher();
       } else goHome();
-    } else {
-      if (S.active) {
-        inst[S.active].style.transform = "";
-        goHome();
-      } else openSwitcher();
-    }
+    } else if (S.active) inst[S.active].style.transform = "";
   });
   let eg = null;
   phone.addEventListener("pointerdown", (e) => {
@@ -2791,6 +2816,18 @@ body.mob .pwr{display:none}
     const tp = phone.querySelector(".callov[data-top]");
     if (tp) {
       tp.remove();
+      return "handled";
+    }
+    if ($("#assist").classList.contains("on")) {
+      closeAssist();
+      return "handled";
+    }
+    if (anyPanel()) {
+      closePanels();
+      return "handled";
+    }
+    if ($("#switcher").classList.contains("on")) {
+      closeSwitcher();
       return "handled";
     }
     if ($("#fold").classList.contains("on")) {

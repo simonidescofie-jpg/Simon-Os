@@ -1,9 +1,10 @@
-const { app, BrowserWindow, session, shell, Menu } = require('electron');
+const { app, BrowserWindow, session, shell, Menu, screen } = require('electron');
 const path = require('path');
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 430, height: 900, minWidth: 360, minHeight: 600,
+    // never taller than the screen, so the buttons at the bottom stay in view
+    width: 430, height: Math.min(900, screen.getPrimaryDisplay().workAreaSize.height), minWidth: 360, minHeight: 500,
     title: 'Simon OS', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#000000', autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
