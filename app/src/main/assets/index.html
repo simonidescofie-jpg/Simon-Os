@@ -567,7 +567,6 @@ body.mob .pwr{display:none}
     </ul>
     <h2>Android 16-style</h2>
     <ul>
-      <li><b>Your phone’s own notifications</b>, mirrored into the shade (Android app, after you allow it)</li>
       <li><b>Grouped notifications</b> with a summary line</li>
       <li><b>Dynamic color</b> that follows the wallpaper</li>
       <li><b>Split pull-down</b>: notifications left, quick settings right</li>
@@ -999,7 +998,6 @@ body.mob .pwr{display:none}
     loadContacts();
     if (ch) renderHome();
     else renderDock();
-    pullNotifs();
     loadDevice();
   }
   window.__simonResume = () => {
@@ -1007,13 +1005,6 @@ body.mob .pwr{display:none}
     HOME.last = Date.now();
     syncNative();
     if (inst.settings && inst.settings.api.refresh) inst.settings.api.refresh();
-  };
-  const notifAccess = () => {
-    try {
-      return !!window.SimonAndroid.hasNotifAccess();
-    } catch (e) {
-      return false;
-    }
   };
   function phoneRows() {
     const d = S.dev || {}, r = [];
@@ -1049,7 +1040,7 @@ body.mob .pwr{display:none}
   }
   function phoneSec() {
     const rows = phoneRows();
-    return `<div class="sect">Your phone</div><div class="list">${rows.length ? rows.map((x) => `<div class="li"><span class="g">${x[0]}</span><span class="t">${escA(x[1])}</span></div>`).join("") : '<div class="li"><span class="g">Reading your phone\u2026</span></div>'}</div>` + (NATIVE ? `<div class="list" style="margin-top:10px"><div class="li"><span class="g">Phone notifications<small>${notifAccess() ? "Your phone\u2019s notifications show up here." : "Show your phone\u2019s real notifications in Simon OS. Android asks you to allow it."}</small></span><button class="btn p" id="na" style="padding:9px 14px">${notifAccess() ? "Manage" : "Allow"}</button></div></div>` : "");
+    return `<div class="sect">Your phone</div><div class="list">${rows.length ? rows.map((x) => `<div class="li"><span class="g">${x[0]}</span><span class="t">${escA(x[1])}</span></div>`).join("") : '<div class="li"><span class="g">Reading your phone\u2026</span></div>'}</div>`;
   }
   const inst = {};
   function openApp(id, fromEl) {
@@ -1215,14 +1206,9 @@ body.mob .pwr{display:none}
   function cardHTML(n) {
     const a = APPS[n.app];
     let ico, name;
-    if (n.src === "phone") {
-      ico = `<span class="ni" data-ico="${escA(n.pkg)}" style="background:rgba(255,255,255,.14)"></span>`;
-      name = n.appName || n.pkg;
-    } else {
-      const b = a || { n: n.appName || "Simon OS", i: n.icon || "bell", g: n.g || "linear-gradient(160deg,#8b7bff,#e0559c)" };
-      ico = `<span class="ni" style="background:${b.g}">${ic(b.i)}</span>`;
-      name = b.n;
-    }
+    const b = a || { n: n.appName || "Simon OS", i: n.icon || "bell", g: n.g || "linear-gradient(160deg,#8b7bff,#e0559c)" };
+    ico = `<span class="ni" style="background:${b.g}">${ic(b.i)}</span>`;
+    name = b.n;
     return `<div class="nc glass" data-n="${n.id}" data-app="${escA(n.app)}">${ico}<div class="nb"><div class="nh"><span>${escA(name)}</span><span>${ago(n.t)}</span></div><div class="nt">${escA(n.title || "")}</div><div class="nm">${escA(n.body || "")}</div></div><span class="x" data-x="${n.id}" role="button" aria-label="Dismiss">\xD7</span></div>`;
   }
   function renderNotifs() {
@@ -1251,28 +1237,11 @@ body.mob .pwr{display:none}
     clearTimeout(banner.t);
     banner.t = setTimeout(() => b.classList.remove("on"), 3800);
   }
-  function dismissN(n) {
-    if (n && n.src === "phone") {
-      try {
-        window.SimonAndroid.dismissNotif(n.key);
-      } catch (e) {
-      }
-    }
-  }
   function openNotifCard(c) {
     const id = +c.dataset.n, n = S.notifs.find((x) => x.id === id);
     S.notifs = S.notifs.filter((x) => x.id !== id);
     renderNotifs();
     $("#banner").classList.remove("on");
-    if (n && n.src === "phone") {
-      unlock(true);
-      closePanels();
-      try {
-        window.SimonAndroid.openNotif(n.key, n.pkg);
-      } catch (e) {
-      }
-      return;
-    }
     const app = c.dataset.app;
     unlock(true);
     if (APPS[app]) {
@@ -1281,7 +1250,6 @@ body.mob .pwr{display:none}
     }
   }
   function clearAllNotifs() {
-    S.notifs.forEach(dismissN);
     S.notifs = [];
     S.expanded = {};
     renderNotifs();
@@ -1290,7 +1258,6 @@ body.mob .pwr{display:none}
     const x = e.target.closest("[data-x]");
     if (x) {
       const id = +x.dataset.x;
-      dismissN(S.notifs.find((n) => n.id === id));
       S.notifs = S.notifs.filter((n) => n.id !== id);
       renderNotifs();
       e.stopPropagation();
@@ -1304,32 +1271,6 @@ body.mob .pwr{display:none}
     }
     const c = e.target.closest(".nc");
     if (c) openNotifCard(c);
-  }
-  let nFirst = true;
-  const seenN = {};
-  window.__simonNotifs = (list) => {
-    const old = {};
-    S.notifs.forEach((n) => {
-      if (n.src === "phone") old[n.key] = n;
-    });
-    const mine = S.notifs.filter((n) => n.src !== "phone"), fresh = [];
-    const cur = (list || []).map((x) => {
-      const o = old[x.key], n = { id: o ? o.id : nid++, src: "phone", key: x.key, pkg: x.pkg, app: x.pkg, appName: x.app || x.pkg, title: x.title || x.app || "", body: x.text || "", t: x.t || Date.now() };
-      if (!o && !nFirst && !seenN[x.key]) fresh.push(n);
-      seenN[x.key] = 1;
-      return n;
-    });
-    S.notifs = mine.concat(cur).sort((a, b) => b.t - a.t);
-    renderNotifs();
-    nFirst = false;
-    if (fresh.length && !S.dnd && !S.plane) banner(fresh[0]);
-  };
-  function pullNotifs() {
-    if (!NATIVE) return;
-    try {
-      window.__simonNotifs(JSON.parse(window.SimonAndroid.getNotifications()));
-    } catch (e) {
-    }
   }
   function activities() {
     const a = [];
@@ -1676,7 +1617,7 @@ body.mob .pwr{display:none}
     } };
   };
   BUILD.about = function(root) {
-    root.innerHTML = `<div class="abt"><div class="lg"><svg viewBox="0 0 512 512" width="92" height="92" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset="1" stop-color="#5b2a86"/></linearGradient><radialGradient id="ls" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff5f7e"/></radialGradient><clipPath id="lc"><rect width="512" height="512" rx="120"/></clipPath></defs><g clip-path="url(#lc)"><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="215" r="112" fill="url(#ls)"/><path d="M0 360C90 300 170 300 256 345C340 388 430 380 512 320L512 512L0 512Z" fill="#7b3a9c"/><path d="M0 410C100 365 190 372 270 405C350 438 440 430 512 392L512 512L0 512Z" fill="#2a1560"/></g></svg></div><h1>Simon OS</h1><div class="v">Version 27.1 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${NATIVE ? HOME.real.length + " on this phone" : Object.keys(APPS).length + " built in"}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd>${S.dev && S.dev.model ? `<dt>Phone</dt><dd>${escA(S.dev.name || S.dev.model)}</dd><dt>Android</dt><dd>${escA(S.dev.android || "")}</dd>` : ""}</dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>Your phone, your apps.</b><br>Simon OS shows the apps installed on your phone with their real icons, your contacts, your notifications, and details like battery and storage. Built in: Phone, Contacts, Notes, Calculator, Clock, Camera, Files, Photos, Terminal, Sketch, Settings and the Simon voice assistant.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
+    root.innerHTML = `<div class="abt"><div class="lg"><svg viewBox="0 0 512 512" width="92" height="92" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1446"/><stop offset="1" stop-color="#5b2a86"/></linearGradient><radialGradient id="ls" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff5f7e"/></radialGradient><clipPath id="lc"><rect width="512" height="512" rx="120"/></clipPath></defs><g clip-path="url(#lc)"><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="215" r="112" fill="url(#ls)"/><path d="M0 360C90 300 170 300 256 345C340 388 430 380 512 320L512 512L0 512Z" fill="#7b3a9c"/><path d="M0 410C100 365 190 372 270 405C350 438 440 430 512 392L512 512L0 512Z" fill="#2a1560"/></g></svg></div><h1>Simon OS</h1><div class="v">Version 27.1 \u201CDune\u201D</div><dl><dt>Kernel</dt><dd>${window.SimonAndroid ? "Android WebView" : "Web browser"}</dd><dt>Drive</dt><dd>Saved on this phone</dd><dt>Apps</dt><dd>${NATIVE ? HOME.real.length + " on this phone" : Object.keys(APPS).length + " built in"}</dd><dt>Display</dt><dd>${innerWidth} \xD7 ${innerHeight}</dd>${S.dev && S.dev.model ? `<dt>Phone</dt><dd>${escA(S.dev.name || S.dev.model)}</dd><dt>Android</dt><dd>${escA(S.dev.android || "")}</dd>` : ""}</dl><em>A warm little operating system that lives on your phone.</em><div class="mg"><b>Your phone, your apps.</b><br>Simon OS shows the apps installed on your phone with their real icons, your contacts, and details like battery and storage. Built in: Phone, Contacts, Notes, Calculator, Clock, Camera, Files, Photos, Terminal, Sketch, Settings and the Simon voice assistant.</div>${window.SimonAndroid ? `<div class="mg" id="hs"></div><button class="bt" id="hm">Use Simon OS as my home screen</button>` : ""}</div>`;
     if (window.SimonAndroid) {
       try {
         const on = window.SimonAndroid.isDefaultHome();
@@ -1991,7 +1932,7 @@ body.mob .pwr{display:none}
     <div class="sect">Notifications</div><div class="list">
       <div class="li"><span class="g">Focus (Do Not Disturb)</span><button class="sw ${S.dnd ? "on" : ""}" data-s="dnd" aria-label="Focus"></button></div>
       <div class="li"><span class="g">Summaries<small>Short summary line above stacks</small></span><button class="sw ${S.summ ? "on" : ""}" data-s="summ" aria-label="Summaries"></button></div></div>
-    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.1 \xB7 Dune</span></div></div></div>`;
+    <div class="sect">About</div><div class="list"><div class="li"><span class="g">Simon OS</span><span class="t">27.2 \xB7 Dune</span></div></div></div>`;
       root.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
         const k = b.dataset.p;
         if (S.perms[k] !== true && SYS.includes(k)) {
@@ -2050,13 +1991,6 @@ body.mob .pwr{display:none}
         if (v) {
           genWall(v);
           draw();
-        }
-      };
-      const na = root.querySelector("#na");
-      if (na) na.onclick = () => {
-        try {
-          window.SimonAndroid.openNotifAccess();
-        } catch (e) {
         }
       };
     }
@@ -3232,17 +3166,6 @@ body.mob .pwr{display:none}
       }
     }, 9e3);
   }
-  if (NATIVE) {
-    setTimeout(() => {
-      try {
-        if (!window.SimonAndroid.hasNotifAccess() && !ls.get("simon.notifAsked", false)) {
-          ls.set("simon.notifAsked", true);
-          notify({ app: "settings", title: "Show your phone\u2019s notifications here", body: "Tap to open Settings, then allow Phone notifications." });
-        }
-      } catch (e) {
-      }
-    }, 16e3);
-  }
   window.__simonBatt = (l, c) => {
     S.batt = { lvl: Math.round(l), chg: !!c };
     renderStatus();
@@ -3391,7 +3314,6 @@ body.mob .pwr{display:none}
     loadDefaults();
     loadContacts();
     loadDevice();
-    pullNotifs();
   }
   fit();
   tick();

@@ -80,7 +80,6 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.simon.local";
     private static final String CHANNEL = "simon";
-    static MainActivity inst;
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private final SparseArray<Result> pending = new SparseArray<Result>();
@@ -98,7 +97,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        inst = this;
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -237,13 +235,6 @@ public class MainActivity extends Activity {
         js("window.__simonResume&&window.__simonResume()");
     }
 
-    /** Called by the notification listener when the phone's notifications change. */
-    static void notifsChanged() {
-        MainActivity a = inst;
-        if (a == null || a.web == null) return;
-        a.js("window.__simonNotifs&&window.__simonNotifs(" + SimonNotifService.snapshot() + ")");
-    }
-
     @Override
     protected void onPause() {
         super.onPause();
@@ -259,7 +250,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (inst == this) inst = null;
         if (recognizer != null) { recognizer.destroy(); recognizer = null; }
         if (tts != null) { tts.stop(); tts.shutdown(); }
     }
@@ -553,39 +543,6 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 public void run() {
                     try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))); } catch (Exception ignored) { }
-                }
-            });
-        }
-
-        // ---- the phone's own notifications (needs the person to allow it in Android's settings) ----
-        @JavascriptInterface
-        public boolean hasNotifAccess() {
-            String e = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-            return e != null && e.contains(getPackageName());
-        }
-
-        @JavascriptInterface
-        public void openNotifAccess() {
-            runOnUiThread(new Runnable() {
-                public void run() {
-                    try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } catch (Exception ignored) { }
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public String getNotifications() { return SimonNotifService.snapshot(); }
-
-        @JavascriptInterface
-        public void dismissNotif(final String key) { SimonNotifService.dismiss(key); }
-
-        @JavascriptInterface
-        public void openNotif(final String key, final String pkg) {
-            runOnUiThread(new Runnable() {
-                public void run() {
-                    if (SimonNotifService.open(key)) return;
-                    Intent li = getPackageManager().getLaunchIntentForPackage(pkg);
-                    if (li != null) startActivity(li);
                 }
             });
         }
